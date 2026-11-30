@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { applyEnvCredentials } from "@/shared/credentials.mjs"
-import { assertBaseURL, defaultModel } from "@/shared/generate.mjs"
+import { assertBaseURL, defaultModel, isCloudProvider } from "@/shared/generate.mjs"
 import { statusForStudioError } from "@/shared/http-status.mjs"
 import { generateStyledReference } from "@/shared/style-refs.mjs"
 
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const kind = body.kind === "pose" || body.kind === "costume" ? body.kind : ""
   if (!kind) return NextResponse.json({ error: "需要说明是姿势还是服装" }, { status: 400 })
   const filled = applyEnvCredentials(body)
-  const provider = filled.provider === "openai" || filled.provider === "seedream" || filled.provider === "gemini" ? filled.provider : null
+  const provider = isCloudProvider(filled.provider) ? filled.provider : null
   if (!provider) return NextResponse.json({ error: "不支持的生图接口" }, { status: 400 })
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : ""
   if (!prompt) return NextResponse.json({ error: "先写好提示词" }, { status: 400 })

@@ -9,7 +9,7 @@ import { resolveView } from "./catalog.mjs"
 import { isCustomCostumeId, isCustomPoseId, missingCustomCostumeMessage, missingCustomPoseMessage } from "./custom.mjs"
 import { costumeFile, fetchCostumeBytes, getCostume } from "./costumes.mjs"
 import { faceFile, fetchFaceBytes, getFace } from "./faces.mjs"
-import { assertBaseURL, defaultModel, generateImage } from "./generate.mjs"
+import { assertBaseURL, defaultModel, generateImage, isCloudProvider } from "./generate.mjs"
 import { fetchPoseBytes } from "./poses.mjs"
 import { composePrompt } from "./prompt.mjs"
 import { getCustomCostumeAsset, getCustomPoseAsset } from "./registry.mjs"
@@ -197,7 +197,7 @@ export function referenceImages({ characterImages, faceImages = [], costumeImage
 
 export function planRequest(input = {}) {
   if (input.engine === "comfyui") throw new Error("ComfyUI 不再支持服务端执行，请使用新版网页的浏览器直连。")
-  const provider = input.provider === "openai" || input.provider === "gemini" || input.provider === "seedream" ? input.provider : null
+  const provider = isCloudProvider(input.provider) ? input.provider : null
   if (!provider) throw new Error("不支持的生图接口")
   const mode = input.mode === "sheet" ? "sheet" : "each"
   const rawIds = Array.isArray(input.viewIds) ? input.viewIds : []

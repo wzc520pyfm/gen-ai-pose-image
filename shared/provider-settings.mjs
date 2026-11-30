@@ -1,9 +1,24 @@
 import { applyEnvCredentials } from "./credentials.mjs"
-import { assertBaseURL, defaultBaseURL, geminiRoot, generateImage, providerFetch, redact } from "./generate.mjs"
+import { assertBaseURL, defaultBaseURL, geminiRoot, generateImage, isCloudProvider, providerFetch, providerRoot, redact } from "./generate.mjs"
+
+const TEXT_ENDPOINTS = new Set(["openai", "openai-response", "anthropic", "gemini"])
+
+function listedOutputs(row) {
+  const endpoints = Array.isArray(row?.supported_endpoint_types) ? row.supported_endpoint_types.map(type => String(type)) : null
+  if (endpoints) {
+    const outputs = []
+    if (endpoints.includes("image-generation")) outputs.push("image")
+    if (endpoints.some(type => TEXT_ENDPOINTS.has(type))) outputs.push("text")
+    return outputs
+  }
+  const modalities = row?.modalities?.output_modalities ?? row?.architecture?.output_modalities
+  return Array.isArray(modalities) ? modalities.map(type => String(type).toLowerCase()).filter(Boolean) : []
+}
 
 async function readModelDirectory({ provider, baseURL, apiKey, fetchImpl, signal, checkOnly }) {
   const gemini = provider === "gemini"
-  const url = new URL(`${gemini ? geminiRoot(baseURL) : baseURL}/models`)
+  const root = gemini ? geminiRoot(providerRoot(provider, baseURL)) : providerRoot(provider, baseURL)
+  const url = new URL(`${root}/models`)
   const headers = gemini ? { "x-goog-api-key": apiKey } : { authorization: `Bearer ${apiKey}` }
   if (gemini) url.searchParams.set("pageSize", checkOnly ? "1" : "1000")
   const models = new Map()
@@ -37,8 +52,10 @@ async function readModelDirectory({ provider, baseURL, apiKey, fetchImpl, signal
       if (typeof name !== "string") continue
       const id = (gemini ? name.replace(/^models\//, "") : name).trim()
       if (!id || models.has(id)) continue
-      const outputs = row.modalities?.output_modalities ?? row.architecture?.output_modalities
-      models.set(id, { id, ...(Array.isArray(outputs) && outputs.length ? { outputs: outputs.map(type => String(type).toLowerCase()) } : {}) })
+      const outputs = listedOutputs(row)
+      const entry = { id }
+      if (Array.isArray(row?.supported_endpoint_types) || outputs.length) entry.outputs = outputs
+      models.set(id, entry)
     }
     const next = gemini && payload.nextPageToken
     if (!next) break
@@ -73,7 +90,7 @@ export async function runProviderAction(input, { config = {}, signal } = {}) {
   const checkOnly = input.action === "test-connection"
   if (input.engine === "comfyui") throw new Error("请使用 ComfyUI 的测试连接。")
   const { provider, model, baseURL: root, apiKey } = applyEnvCredentials(input, config)
-  if (!["openai", "seedream", "gemini"].includes(provider)) throw new Error("不支持的云端接口")
+  if (!isCloudProvider(provider)) throw new Error("不支持的云端接口")
   if (!apiKey) {
     if (applyEnvCredentials({ provider }, config).apiKey) {
       throw new Error("请为当前接口填写 API Key。服务端密钥仅用于服务端配置的接口。")

@@ -11,7 +11,7 @@ import { runProviderAction } from "./provider-settings.mjs"
 const connection = { provider: "openai", baseURL: "https://gateway.example/custom/v1/", apiKey: "fixture-key" }
 
 function cloudEnv(t, values = {}) {
-  for (const name of ["POSE_MUSE_API_KEY", "POSE_MUSE_PROVIDER", "POSE_MUSE_BASE_URL", "POSE_MUSE_MODEL"]) {
+  for (const name of ["POSE_MUSE_API_KEY", "POSE_MUSE_PROVIDER", "POSE_MUSE_BASE_URL", "POSE_MUSE_MODEL", "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"]) {
     const original = process.env[name]
     if (values[name] === undefined) delete process.env[name]
     else process.env[name] = values[name]
@@ -331,4 +331,69 @@ test("Harness still uses the original provider's directory after remembering a d
   assert.deepEqual((await post("provider", { action: "list-models", provider: "openai" })).models, [{ id: "oa-art" }])
   assert.deepEqual((await post("provider", { action: "list-models", provider: "gemini" })).models, [{ id: "google-art" }])
   assert.equal(upstream.mock.callCount(), 2)
+})
+
+test("Infistar env is preferred and /v1/models classifies the key's models", async t => {
+  cloudEnv(t, {
+    ANTHROPIC_BASE_URL: "https://infistar.cc",
+    ANTHROPIC_AUTH_TOKEN: "star-key",
+    POSE_MUSE_BASE_URL: "https://other.example/v1",
+    POSE_MUSE_API_KEY: "other-key",
+  })
+  const seen = []
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    seen.push({ url: String(url), authorization: init.headers.authorization })
+    return Response.json({
+      data: [
+        { id: "gpt-image-2", supported_endpoint_types: ["image-generation"] },
+        { id: "gpt-4o-mini", supported_endpoint_types: ["openai", "anthropic"] },
+        { id: "video-only", supported_endpoint_types: ["openai-video"] },
+      ],
+    })
+  })
+  assert.deepEqual(serverProviderStatus(), {
+    provider: "infistar",
+    keyConfigured: true,
+    model: "",
+    baseURL: "https://infistar.cc/v1",
+  })
+  assert.equal(applyEnvCredentials({ provider: "gemini" }).apiKey, "")
+  assert.equal(applyEnvCredentials({ provider: "infistar", baseURL: "https://infistar.cc" }).apiKey, "star-key")
+  assert.equal(applyEnvCredentials({ provider: "infistar", baseURL: "https://elsewhere.example/v1" }).apiKey, "")
+  const result = await runProviderAction({ provider: "infistar", action: "list-models" })
+  assert.deepEqual(seen, [{ url: "https://infistar.cc/v1/models", authorization: "Bearer star-key" }])
+  assert.deepEqual(result.models, [
+    { id: "gpt-4o-mini", outputs: ["text"] },
+    { id: "gpt-image-2", outputs: ["image"] },
+    { id: "video-only", outputs: [] },
+  ])
+})
+
+test("an explicit POSE_MUSE_PROVIDER still wins over Infistar env", async t => {
+  cloudEnv(t, {
+    POSE_MUSE_PROVIDER: "openai",
+    POSE_MUSE_API_KEY: "oa-key",
+    POSE_MUSE_BASE_URL: "https://gateway.example/v1",
+    ANTHROPIC_AUTH_TOKEN: "star-key",
+    ANTHROPIC_BASE_URL: "https://infistar.cc",
+  })
+  assert.deepEqual(serverProviderStatus(), {
+    provider: "openai",
+    keyConfigured: true,
+    model: "",
+    baseURL: "https://gateway.example/v1",
+  })
+  const infistar = applyEnvCredentials({ provider: "infistar" })
+  assert.equal(infistar.provider, "infistar")
+  assert.equal(infistar.apiKey, "star-key")
+  assert.equal(infistar.baseURL, "https://infistar.cc/v1")
+})
+
+test("a fresh browser starts on Infistar", async t => {
+  const { loadSettings } = await browserSettings(t)
+  const settings = loadSettings()
+  assert.equal(settings.provider, "infistar")
+  assert.equal(settings.baseURL, defaultBaseURL("infistar"))
+  assert.equal(settings.model, defaultModel("infistar"))
+  assert.equal(settings.apiKey, "")
 })

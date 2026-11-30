@@ -12,7 +12,7 @@ const root = "https://provider.example/v1"
 const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: "blue" } }).png().toBuffer()
 
 function cloudEnv(t, values = {}) {
-  for (const name of ["POSE_MUSE_PROVIDER", "POSE_MUSE_API_KEY", "POSE_MUSE_BASE_URL", "POSE_MUSE_MODEL", "POSE_MUSE_DOCKER_HOST"]) {
+  for (const name of ["POSE_MUSE_PROVIDER", "POSE_MUSE_API_KEY", "POSE_MUSE_BASE_URL", "POSE_MUSE_MODEL", "POSE_MUSE_DOCKER_HOST", "ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"]) {
     const original = process.env[name]
     if (values[name] === undefined) delete process.env[name]
     else process.env[name] = values[name]

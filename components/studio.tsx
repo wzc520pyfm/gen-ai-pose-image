@@ -752,7 +752,7 @@ function StudioFrame({ embedded }: { embedded: boolean }) {
       extraPrompt={extraPrompt}
       onExtraPrompt={setExtraPrompt}
       localMode={settings.engine === "comfyui"}
-      providerLabel={settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini"}
+      providerLabel={settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini"}
       aspectRatio={settings.aspectRatio}
       mode={settings.mode}
       keepOutfit={settings.keepOutfit}
@@ -876,7 +876,7 @@ function StudioFrame({ embedded }: { embedded: boolean }) {
           hasKey={hasCloudKey}
           onOpenSettings={() => {
             setSheetError(settings.engine === "comfyui"
-              ? "多视角 sheet 要用云端生图。请先选 Seedream、Gemini 或 OpenAI，并填写 API Key。"
+              ? "多视角 sheet 要用云端生图。请先选 Infistar、Seedream、Gemini 或 OpenAI，并填写 API Key。"
               : "先在设置里填写 API Key。")
             setSettingsOpen(true)
           }}
@@ -955,7 +955,7 @@ function StudioFrame({ embedded }: { embedded: boolean }) {
             <DialogDescription>澜姿发布在 npm，包名是 gen-ai-pose-image。在已经装好 Harness 的机器上执行下面的命令，重启后左侧栏会出现「澜姿 / 工作室」，Agent 也能直接调用姿势生图。</DialogDescription>
           </DialogHeader>
           <pre className="overflow-auto rounded-xl bg-muted p-3 text-xs leading-5">dsh plugin --profile web add gen-ai-pose-image</pre>
-          <p className="text-xs leading-5 text-muted-foreground">网页工作室要在设置里填自己的 API Key。Harness 插件出图时，用启动环境里的 POSE_MUSE_API_KEY。</p>
+          <p className="text-xs leading-5 text-muted-foreground">网页工作室优先用无限星河 Infistar。密钥可写在设置里，或由服务端的 ANTHROPIC_AUTH_TOKEN / POSE_MUSE_API_KEY 提供。</p>
         </DialogContent>
       </Dialog>
       <Dialog open={adultAsk !== null} onOpenChange={(open) => { if (!open) setAdultAsk(null) }}>

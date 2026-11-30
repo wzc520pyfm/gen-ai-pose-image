@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { beautifyPrompt } from "@/shared/beautify.mjs"
 import { applyEnvCredentials } from "@/shared/credentials.mjs"
+import { isCloudProvider } from "@/shared/generate.mjs"
 
 export const maxDuration = 60
 
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   const kind = body.kind === "costume" ? "costume" : body.kind === "pose" ? "pose" : ""
   if (!kind) return NextResponse.json({ error: "需要说明是姿势还是服装" }, { status: 400 })
   const filled = applyEnvCredentials(body)
-  const provider = filled.provider === "openai" || filled.provider === "seedream" || filled.provider === "gemini" ? filled.provider : "gemini"
+  const provider = isCloudProvider(filled.provider) ? filled.provider : "infistar"
   const result = await beautifyPrompt({
     provider,
     apiKey: typeof filled.apiKey === "string" ? filled.apiKey : "",

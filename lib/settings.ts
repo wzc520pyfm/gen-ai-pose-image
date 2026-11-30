@@ -23,10 +23,10 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   engine: "cloud",
   comfyuiURL: DEFAULT_COMFYUI_URL,
   comfyuiToken: "",
-  provider: "gemini",
+  provider: "infistar",
   apiKey: "",
-  baseURL: defaultBaseURL("gemini"),
-  model: defaultModel("gemini"),
+  baseURL: defaultBaseURL("infistar"),
+  model: defaultModel("infistar"),
   textModel: "",
   aspectRatio: "3:4",
   keepOutfit: true,
@@ -47,7 +47,7 @@ function cloudKey(provider: ProviderId) {
 }
 
 function isProvider(value: unknown): value is ProviderId {
-  return value === "openai" || value === "gemini" || value === "seedream"
+  return value === "infistar" || value === "openai" || value === "gemini" || value === "seedream"
 }
 
 function readValue(key: string): unknown {
@@ -83,8 +83,8 @@ function legacyOwner(stored: Partial<StudioSettings>): ProviderId | undefined {
   if (selected === "openai") return selected
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : ""
   if (!root) return selected
-  for (const provider of ["gemini", "seedream", "openai"] as const) {
-    if (root === defaultBaseURL(provider)) return provider
+  for (const provider of ["infistar", "gemini", "seedream", "openai"] as const) {
+    if (root === defaultBaseURL(provider) || (provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai"))) return provider
   }
   if (/\/v1$/i.test(root) && typeof stored.model === "string" && /^(?:gpt-image|chatgpt-image|dall-e)(?:-|$)/i.test(stored.model.trim())) return "openai"
   return selected

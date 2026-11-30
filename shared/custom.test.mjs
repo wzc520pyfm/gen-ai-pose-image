@@ -263,6 +263,7 @@ test("beautify uses the provider text API and falls back to the local template",
   assert.equal(textModelFor("gemini", ""), "gemini-2.5-flash")
   assert.equal(textModelFor("gemini", "gemini-2.5-flash-image"), "gemini-2.5-flash-image")
   assert.equal(textModelFor("openai", ""), "gpt-4o-mini")
+  assert.equal(textModelFor("infistar", ""), "gpt-4o-mini")
   assert.equal(textModelFor("openai", "gpt-image-1"), "gpt-image-1")
   assert.equal(textModelFor("seedream", ""), "doubao-seed-2-1-pro-260628")
   assert.equal(textModelFor("seedream", "my-chat-endpoint"), "my-chat-endpoint")

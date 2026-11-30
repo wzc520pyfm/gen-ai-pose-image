@@ -1,5 +1,5 @@
 export type ServerProviderStatus = {
-  provider: "gemini" | "openai" | "seedream" | ""
+  provider: "infistar" | "gemini" | "openai" | "seedream" | ""
   keyConfigured: boolean
   model: string
   baseURL: string

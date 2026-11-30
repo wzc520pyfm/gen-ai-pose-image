@@ -16,7 +16,7 @@ export const name = "dsh-pose-muse"
 export const inject = ["tools"]
 
 const DEFAULTS = {
-  provider: "gemini",
+  provider: "infistar",
   model: "",
   baseURL: "",
   apiKey: "",
@@ -129,7 +129,7 @@ export function apply(ctx, config = {}) {
   function rememberStudioCredentials(body) {
     if (typeof body?.apiKey !== "string" || !body.apiKey.trim()) return
     const { provider, apiKey, model, baseURL } = applyEnvCredentials(body, current(body.provider || activeProvider))
-    if (!["seedream", "gemini", "openai"].includes(provider)) return
+    if (!["infistar", "seedream", "gemini", "openai"].includes(provider)) return
     profiles.set(provider, { apiKey, model, baseURL })
     activeProvider = provider
     try {
@@ -158,7 +158,8 @@ export function apply(ctx, config = {}) {
           "要换衣服时，先用 search_costumes 找没有人物的服装图，再把返回的 id 作为 costume_id 传给 generate_pose_images。换装仍保留脸、发型、鲸耳和鲸尾。内衣、泳装和性感分类默认隐藏。",
           "要换脸或表情时，先用 search_faces 找脸部参考，再把返回的 id 作为 face_id 传给 generate_pose_images。脸部参考只提供五官、表情、脸型和发型；姿势和服装仍按各自的参考图。角色原有的鲸耳和鲸尾保留。脸库作者是ギア，许可是 CC0。",
           "工作室里上传或生成的自定义姿势和服装会带 source 为 custom。这些 id 可以直接交给 generate_pose_images。如果工具说找不到自定义参考图，请让用户先在澜姿工作室上传或生成，不要改用图库里的其他姿势或服装。",
-          "没有可用 API Key（进程环境变量 POSE_MUSE_API_KEY、插件配置，或工作室生图时已写入的密钥）时，generate_pose_images 会返回提示词；若 dsh-image-gen 可用，把提示词原样交给 edit_image 或 generate_image，并附上角色参考与姿势线稿。",
+          "生图优先使用无限星河 Infistar（https://infistar.cc/v1）。模型 ID 以当前 Key 的 GET /v1/models 为准。",
+          "没有可用 API Key（ANTHROPIC_AUTH_TOKEN、POSE_MUSE_API_KEY、插件配置，或工作室生图时已写入的密钥）时，generate_pose_images 会返回提示词；若 dsh-image-gen 可用，把提示词原样交给 edit_image 或 generate_image，并附上角色参考与姿势线稿。",
         ].join("\n"),
       }), "dsh-pose-muse prompt")
     })
@@ -251,7 +252,7 @@ export function apply(ctx, config = {}) {
       keep_outfit: { type: "boolean", description: "Keep 大肥鱼's blue-and-white maid outfit, whale ears and tail. Default true. Ignored when costume_id is set." },
       aspect_ratio: { type: "string", enum: ["1:1", "3:4", "4:3", "9:16", "16:9"], description: "Default 3:4." },
       mode: { type: "string", enum: ["each", "sheet"], description: "each makes one image per pose. sheet puts up to 4 poses in one image." },
-      provider: { type: "string", enum: ["seedream", "gemini", "openai"], description: "Omit to use the plugin default. seedream calls Volcengine Ark." },
+      provider: { type: "string", enum: ["infistar", "seedream", "gemini", "openai"], description: "Prefer infistar at https://infistar.cc/v1. Omit to use Infistar when ANTHROPIC_BASE_URL or ANTHROPIC_AUTH_TOKEN is set, otherwise the plugin default. seedream calls Volcengine Ark." },
       model: { type: "string", description: "Optional model override." },
     },
     output: {

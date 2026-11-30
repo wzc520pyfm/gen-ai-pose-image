@@ -6,7 +6,7 @@ import { getCatalog, resolveView } from "../shared/catalog.mjs"
 import { applyEnvCredentials, serverProviderStatus } from "../shared/credentials.mjs"
 import { costumeFile, fetchCostumeBytes, getCostume, getCostumeCatalog } from "../shared/costumes.mjs"
 import { faceFile, fetchFaceBytes, getFace, getFaceCatalog } from "../shared/faces.mjs"
-import { assertBaseURL, defaultModel } from "../shared/generate.mjs"
+import { assertBaseURL, defaultModel, isCloudProvider } from "../shared/generate.mjs"
 import { generateCharacterSheet } from "../shared/character-sheet.mjs"
 import { statusForStudioError } from "../shared/http-status.mjs"
 import { generateStyledReference } from "../shared/style-refs.mjs"
@@ -150,7 +150,7 @@ export function createPoseHandler(getConfig, options = {}) {
           const prompt = typeof body.prompt === "string" ? body.prompt.trim() : ""
           if (!prompt) return json(res, 400, { error: "先写好提示词" })
           if (!String(body.apiKey || "").trim()) return json(res, 400, { error: "还没有填写 API Key" })
-          const provider = body.provider === "openai" || body.provider === "seedream" || body.provider === "gemini" ? body.provider : null
+          const provider = isCloudProvider(body.provider) ? body.provider : null
           if (!provider) return json(res, 400, { error: "不支持的生图接口" })
           const image = await generateStyledReference({
             kind,
@@ -175,7 +175,7 @@ export function createPoseHandler(getConfig, options = {}) {
             return json(res, 400, { error: "先导入一张模特照片" })
           }
           if (!String(body.apiKey || "").trim()) return json(res, 400, { error: "还没有填写 API Key" })
-          const provider = body.provider === "openai" || body.provider === "seedream" || body.provider === "gemini" ? body.provider : null
+          const provider = isCloudProvider(body.provider) ? body.provider : null
           if (!provider) return json(res, 400, { error: "不支持的生图接口" })
           const sheet = await generateCharacterSheet({
             provider,
