@@ -15,6 +15,8 @@ import { defaultBaseURL } from "@/shared/generate.mjs"
 import { ASPECT_LABEL, ASPECT_RATIOS, type AspectRatio, type ProviderId } from "@/lib/types"
 import { checkComfyConnection } from "@/shared/comfyui-client.mjs"
 
+const INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"
+
 export function SettingsDialog({
   open,
   onOpenChange,
@@ -90,9 +92,15 @@ export function SettingsDialog({
           ) : (
             <>
           <p className="text-xs leading-5 text-muted-foreground">
-            {settings.provider === "infistar"
-              ? "无限星河 Infistar，优先使用。根地址默认 https://infistar.cc/v1；只填 https://infistar.cc 也会自动补上 /v1。模型列表来自当前 Key 的 /v1/models，生图走 OpenAI 兼容的 images 接口，默认 gpt-image-2。"
-              : settings.provider === "seedream"
+            {settings.provider === "infistar" ? (
+              <>
+                推送使用
+                <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">无限星河 Infistar</a>
+                ，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。
+                <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">立即获取</a>
+                。
+              </>
+            ) : settings.provider === "seedream"
               ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。"
               : settings.provider === "gemini"
                 ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。"
@@ -103,7 +111,7 @@ export function SettingsDialog({
               <label htmlFor={apiKeyId}>API Key</label>
               {settings.provider === "infistar" || settings.provider === "seedream" ? (
                 <a
-                  href={settings.provider === "infistar" ? "https://infistar.cc/" : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"}
+                  href={settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="去申请 API Key"

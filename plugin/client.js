@@ -13112,6 +13112,7 @@ function sameProviderRoot(provider, first, second) {
 
 // components/settings-dialog.tsx
 var import_jsx_runtime31 = require("react/jsx-runtime");
+var INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link";
 function SettingsDialog({
   open: open3,
   onOpenChange,
@@ -13174,14 +13175,20 @@ function SettingsDialog({
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: "outline", disabled: checking, onClick: () => void checkConnection(), children: checking ? "检查中…" : "测试连接" }),
         connection ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { role: "status", className: "text-xs leading-5", children: connection }) : null
       ] }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: settings.provider === "infistar" ? "无限星河 Infistar，优先使用。根地址默认 https://infistar.cc/v1；只填 https://infistar.cc 也会自动补上 /v1。模型列表来自当前 Key 的 /v1/models，生图走 OpenAI 兼容的 images 接口，默认 gpt-image-2。" : settings.provider === "seedream" ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。" : settings.provider === "gemini" ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。" : "会先把模特图和姿势线稿交给 images/edits。接口不支持编辑时，自动改走文生图，并在结果上标明。" }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: settings.provider === "infistar" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+          "推送使用",
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: INFISTAR_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "无限星河 Infistar" }),
+          "，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。",
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: INFISTAR_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "立即获取" }),
+          "。"
+        ] }) : settings.provider === "seedream" ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。" : settings.provider === "gemini" ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。" : "会先把模特图和姿势线稿交给 images/edits。接口不支持编辑时，自动改走文生图，并在结果上标明。" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-1.5 text-sm", children: [
           /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "flex items-center gap-1", children: [
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("label", { htmlFor: apiKeyId, children: "API Key" }),
             settings.provider === "infistar" || settings.provider === "seedream" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
               "a",
               {
-                href: settings.provider === "infistar" ? "https://infistar.cc/" : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
+                href: settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
                 target: "_blank",
                 rel: "noopener noreferrer",
                 "aria-label": "去申请 API Key",
