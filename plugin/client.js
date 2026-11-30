@@ -12986,14 +12986,17 @@ function CloudModelSettings({ settings, patch, autoList = false }) {
   const checking = directoryAction === "check";
   const directory = checking ? check : list;
   const listRun = (0, import_react13.useRef)(list.run);
-  listRun.current = list.run;
   const connectionKey = `${provider}
 ${apiKey}
 ${baseURL}`;
   (0, import_react13.useEffect)(() => {
+    listRun.current = list.run;
+  }, [list.run]);
+  (0, import_react13.useEffect)(() => {
     if (!autoList) return;
     setDirectoryAction("list");
-    void listRun.current();
+    const timer = setTimeout(() => void listRun.current(), 400);
+    return () => clearTimeout(timer);
   }, [autoList, connectionKey]);
   const directoryBusy = check.busy || list.busy;
   let directoryStatus = directory.error || "测试连接仅读取模型目录。";
@@ -13538,7 +13541,10 @@ function legacyOwner(stored) {
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : "";
   if (!root) return selected;
   for (const provider of ["infistar", "gemini", "seedream", "openai"]) {
-    if (root === defaultBaseURL(provider) || provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai")) return provider;
+    const infistarHost = provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai" || root === defaultBaseURL("infistar"));
+    if (root !== defaultBaseURL(provider) && !infistarHost) continue;
+    if (infistarHost && isProvider(stored.provider) && stored.provider !== "infistar") continue;
+    return provider;
   }
   if (/\/v1$/i.test(root) && typeof stored.model === "string" && /^(?:gpt-image|chatgpt-image|dall-e)(?:-|$)/i.test(stored.model.trim())) return "openai";
   return selected;

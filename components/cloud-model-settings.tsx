@@ -82,12 +82,15 @@ export function CloudModelSettings({ settings, patch, autoList = false }: {
   const checking = directoryAction === "check"
   const directory = checking ? check : list
   const listRun = useRef(list.run)
-  listRun.current = list.run
   const connectionKey = `${provider}\n${apiKey}\n${baseURL}`
+  useEffect(() => {
+    listRun.current = list.run
+  }, [list.run])
   useEffect(() => {
     if (!autoList) return
     setDirectoryAction("list")
-    void listRun.current()
+    const timer = setTimeout(() => void listRun.current(), 400)
+    return () => clearTimeout(timer)
   }, [autoList, connectionKey])
   const directoryBusy = check.busy || list.busy
   let directoryStatus = directory.error || "测试连接仅读取模型目录。"

@@ -348,6 +348,7 @@ test("Infistar env is preferred and /v1/models classifies the key's models", asy
         { id: "gpt-image-2", supported_endpoint_types: ["image-generation"] },
         { id: "gpt-4o-mini", supported_endpoint_types: ["openai", "anthropic"] },
         { id: "video-only", supported_endpoint_types: ["openai-video"] },
+        { id: "future-model", supported_endpoint_types: ["not-a-known-endpoint"] },
       ],
     })
   })
@@ -363,10 +364,37 @@ test("Infistar env is preferred and /v1/models classifies the key's models", asy
   const result = await runProviderAction({ provider: "infistar", action: "list-models" })
   assert.deepEqual(seen, [{ url: "https://infistar.cc/v1/models", authorization: "Bearer star-key" }])
   assert.deepEqual(result.models, [
+    { id: "future-model" },
     { id: "gpt-4o-mini", outputs: ["text"] },
     { id: "gpt-image-2", outputs: ["image"] },
     { id: "video-only", outputs: [] },
   ])
+})
+
+test("a key saved for another root is not sent to Infistar", t => {
+  cloudEnv(t, {
+    ANTHROPIC_BASE_URL: "https://infistar.cc",
+    POSE_MUSE_BASE_URL: "https://gateway.example/v1",
+    POSE_MUSE_API_KEY: "gateway-key",
+    POSE_MUSE_MODEL: "gateway-model",
+  })
+  const filled = applyEnvCredentials({})
+  assert.equal(filled.provider, "infistar")
+  assert.equal(filled.baseURL, "https://infistar.cc/v1")
+  assert.equal(filled.apiKey, "")
+  assert.equal(filled.model, "")
+
+  cloudEnv(t, {
+    POSE_MUSE_PROVIDER: "infistar",
+    POSE_MUSE_BASE_URL: "https://infistar.cc/v1",
+    POSE_MUSE_API_KEY: "pose-star-key",
+    POSE_MUSE_MODEL: "gpt-image-2",
+  })
+  const named = applyEnvCredentials({})
+  assert.equal(named.provider, "infistar")
+  assert.equal(named.apiKey, "pose-star-key")
+  assert.equal(named.model, "gpt-image-2")
+  assert.equal(named.baseURL, "https://infistar.cc/v1")
 })
 
 test("an explicit POSE_MUSE_PROVIDER still wins over Infistar env", async t => {
@@ -387,6 +415,42 @@ test("an explicit POSE_MUSE_PROVIDER still wins over Infistar env", async t => {
   assert.equal(infistar.provider, "infistar")
   assert.equal(infistar.apiKey, "star-key")
   assert.equal(infistar.baseURL, "https://infistar.cc/v1")
+})
+
+test("an explicit Gemini connection pointed at Infistar stays on Gemini", async t => {
+  const { loadSettings, storage } = await browserSettings(t)
+  storage.set("lanpose-settings-v1", JSON.stringify({
+    provider: "gemini",
+    apiKey: "gemini-key",
+    baseURL: "https://infistar.cc",
+    model: "gemini-art",
+  }))
+  const settings = loadSettings()
+  assert.equal(settings.provider, "gemini")
+  assert.equal(settings.apiKey, "gemini-key")
+  assert.equal(settings.baseURL, "https://infistar.cc")
+  assert.equal(settings.model, "gemini-art")
+})
+
+test("a plugin key saved without a provider stays on Gemini", async t => {
+  cloudEnv(t, {})
+  let generate
+  applyPlugin({
+    tools: { register(tool) { if (tool.name === "generate_pose_images") generate = tool } },
+  }, { apiKey: "gemini-key" })
+  const seen = []
+  const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "blue" } }).png().toBuffer()
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const href = String(url)
+    if (href.startsWith("https://ai-pose-gallery.anhao.app/")) return new Response(png)
+    seen.push(href)
+    assert.equal(init.headers["x-goog-api-key"], "gemini-key")
+    assert.equal(new URL(href).hostname, "generativelanguage.googleapis.com")
+    return new Response("no", { status: 401 })
+  })
+  const result = await generate.execute({ view_ids: ["full_single_P001_front"] })
+  assert.equal(result.generated, true)
+  assert.ok(seen.length > 0)
 })
 
 test("a fresh browser starts on Infistar", async t => {

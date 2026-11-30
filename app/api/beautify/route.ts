@@ -15,7 +15,8 @@ export async function POST(request: Request) {
   const kind = body.kind === "costume" ? "costume" : body.kind === "pose" ? "pose" : ""
   if (!kind) return NextResponse.json({ error: "需要说明是姿势还是服装" }, { status: 400 })
   const filled = applyEnvCredentials(body)
-  const provider = isCloudProvider(filled.provider) ? filled.provider : "infistar"
+  const provider = isCloudProvider(filled.provider) ? filled.provider : null
+  if (!provider) return NextResponse.json({ error: "不支持的生图接口" }, { status: 400 })
   const result = await beautifyPrompt({
     provider,
     apiKey: typeof filled.apiKey === "string" ? filled.apiKey : "",

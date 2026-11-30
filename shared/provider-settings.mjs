@@ -2,17 +2,29 @@ import { applyEnvCredentials } from "./credentials.mjs"
 import { assertBaseURL, defaultBaseURL, geminiRoot, generateImage, isCloudProvider, providerFetch, providerRoot, redact } from "./generate.mjs"
 
 const TEXT_ENDPOINTS = new Set(["openai", "openai-response", "anthropic", "gemini"])
+const KNOWN_ENDPOINTS = new Set([
+  ...TEXT_ENDPOINTS,
+  "image-generation",
+  "openai-video",
+  "/v1/videos",
+  "embeddings",
+  "jina-rerank",
+  "audio-transcription",
+  "text-to-speech",
+  "systemone",
+])
 
 function listedOutputs(row) {
   const endpoints = Array.isArray(row?.supported_endpoint_types) ? row.supported_endpoint_types.map(type => String(type)) : null
   if (endpoints) {
+    if (endpoints.length && endpoints.every(type => !KNOWN_ENDPOINTS.has(type))) return undefined
     const outputs = []
     if (endpoints.includes("image-generation")) outputs.push("image")
     if (endpoints.some(type => TEXT_ENDPOINTS.has(type))) outputs.push("text")
     return outputs
   }
   const modalities = row?.modalities?.output_modalities ?? row?.architecture?.output_modalities
-  return Array.isArray(modalities) ? modalities.map(type => String(type).toLowerCase()).filter(Boolean) : []
+  return Array.isArray(modalities) && modalities.length ? modalities.map(type => String(type).toLowerCase()).filter(Boolean) : undefined
 }
 
 async function readModelDirectory({ provider, baseURL, apiKey, fetchImpl, signal, checkOnly }) {
@@ -54,7 +66,7 @@ async function readModelDirectory({ provider, baseURL, apiKey, fetchImpl, signal
       if (!id || models.has(id)) continue
       const outputs = listedOutputs(row)
       const entry = { id }
-      if (Array.isArray(row?.supported_endpoint_types) || outputs.length) entry.outputs = outputs
+      if (outputs) entry.outputs = outputs
       models.set(id, entry)
     }
     const next = gemini && payload.nextPageToken

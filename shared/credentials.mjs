@@ -37,6 +37,10 @@ export function applyEnvCredentials(body, config = {}) {
   const baseURL = rewriteInfistarBase(rawBase) || (provider === "infistar" ? defaultBaseURL(provider) : rawBase)
   const envMatches = useEnv && sameProviderRoot(provider, baseURL, envRoot)
   const configMatches = useConfig && sameProviderRoot(provider, baseURL, configRoot)
+  const poseBase = trimmed(process.env.POSE_MUSE_BASE_URL)
+  const poseRootMatches = !poseBase || sameProviderRoot(provider, baseURL, poseBase)
+  // A key saved for another root stays there. Infistar only receives it when POSE_MUSE_PROVIDER names Infistar.
+  const poseEnv = envMatches && poseRootMatches && (provider !== "infistar" || namedEnv === "infistar")
   const model = trimmed(body.model)
   const legacySeedreamModel = provider === "seedream" && model === defaultModel("gemini")
     && baseURL.replace(/\/$/, "") === defaultBaseURL("seedream")
@@ -46,8 +50,8 @@ export function applyEnvCredentials(body, config = {}) {
   return {
     ...body,
     provider,
-    apiKey: trimmed(body.apiKey) || infistarKey || (envMatches && trimmed(process.env.POSE_MUSE_API_KEY)) || (configMatches && trimmed(config.apiKey)) || "",
-    model: (!legacySeedreamModel && model) || (envMatches && trimmed(process.env.POSE_MUSE_MODEL))
+    apiKey: trimmed(body.apiKey) || infistarKey || (poseEnv && trimmed(process.env.POSE_MUSE_API_KEY)) || (configMatches && trimmed(config.apiKey)) || "",
+    model: (!legacySeedreamModel && model) || (poseEnv && trimmed(process.env.POSE_MUSE_MODEL))
       || (configMatches && trimmed(config.model)) || (provider === "seedream" ? defaultModel(provider) : ""),
     baseURL,
   }

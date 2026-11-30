@@ -84,7 +84,11 @@ function legacyOwner(stored: Partial<StudioSettings>): ProviderId | undefined {
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : ""
   if (!root) return selected
   for (const provider of ["infistar", "gemini", "seedream", "openai"] as const) {
-    if (root === defaultBaseURL(provider) || (provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai"))) return provider
+    const infistarHost = provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai" || root === defaultBaseURL("infistar"))
+    if (root !== defaultBaseURL(provider) && !infistarHost) continue
+    // An explicit Gemini, Seedream, or OpenAI tab keeps its protocol. A blank tab can adopt Infistar from the host.
+    if (infistarHost && isProvider(stored.provider) && stored.provider !== "infistar") continue
+    return provider
   }
   if (/\/v1$/i.test(root) && typeof stored.model === "string" && /^(?:gpt-image|chatgpt-image|dall-e)(?:-|$)/i.test(stored.model.trim())) return "openai"
   return selected

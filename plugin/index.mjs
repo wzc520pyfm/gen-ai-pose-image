@@ -117,7 +117,12 @@ async function persistImage(ctx, buffer, mediaType, title) {
 }
 
 export function apply(ctx, config = {}) {
-  const initial = { ...DEFAULTS, ...config }
+  const configuredProvider = typeof config.provider === "string" ? config.provider.trim() : ""
+  const initial = {
+    ...DEFAULTS,
+    ...config,
+    provider: configuredProvider || (typeof config.apiKey === "string" && config.apiKey.trim() ? "gemini" : DEFAULTS.provider),
+  }
   const envDefaults = { provider: initial.provider, baseURL: initial.baseURL }
   const profiles = new Map([[initial.provider, { apiKey: initial.apiKey, baseURL: initial.baseURL, model: initial.model }]])
   let activeProvider = initial.provider
