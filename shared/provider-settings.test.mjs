@@ -383,7 +383,9 @@ test("a key saved for another root is not sent to Infistar", t => {
   assert.equal(filled.baseURL, "https://infistar.cc/v1")
   assert.equal(filled.apiKey, "")
   assert.equal(filled.model, "")
+})
 
+test("POSE_MUSE_API_KEY reaches Infistar only when that provider is named", t => {
   cloudEnv(t, {
     POSE_MUSE_PROVIDER: "infistar",
     POSE_MUSE_BASE_URL: "https://infistar.cc/v1",

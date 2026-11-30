@@ -71,7 +71,7 @@ POSE_MUSE_API_KEY=your-gemini-api-key</code></pre>
   <p><strong>优先使用无限星河 Infistar。</strong>写入下面两行。根地址可以不带 <code>/v1</code>，工作室会补上。如果上面已经写了 <code>POSE_MUSE_PROVIDER=gemini</code>，请删掉或改掉这一行，否则服务端仍走 Gemini。打开生图设置后，模型下拉来自该 Key 的 <code>GET /v1/models</code>：带 <code>image-generation</code> 的是生图模型，带聊天端点的是文本模型。</p>
   <pre><code class="language-dotenv">ANTHROPIC_BASE_URL=https://infistar.cc
 ANTHROPIC_AUTH_TOKEN=你的无限星河 API Key</code></pre>
-  <p>网页密钥栏留空时，只有当前选中的服务商和接口根地址与服务端一致，才会用上服务端密钥。能访问这个服务的人都可以花掉 <code>ANTHROPIC_AUTH_TOKEN</code> 和 <code>POSE_MUSE_API_KEY</code>，请只在自己的电脑或可信网络上打开。</p>
+  <p>网页密钥栏留空时，只有当前选中的服务商和接口根地址与服务端一致，才会用上服务端密钥。Infistar 读的是 <code>ANTHROPIC_AUTH_TOKEN</code>。只配置 <code>POSE_MUSE_API_KEY</code> 时，还要写上 <code>POSE_MUSE_PROVIDER=infistar</code>，否则选中 Infistar 不会用到这把密钥。能访问这个服务的人都可以花掉这两把密钥，请只在自己的电脑或可信网络上打开。</p>
 </details>
 
 <details>
@@ -112,7 +112,7 @@ npm run dev</code></pre>
 2. 切到「服装」可以单选一套衣服。春夏秋冬和派对默认可见；内衣、泳装、性感需要打开「成人向」。
 3. 切到「脸部」可以单选一张脸部参考。可以按脸部特写或造型、发长筛选，也可以搜索编号和造型名，或点「随机一张」。不选则保持角色原来的脸。
 4. 左侧可以导入其他模特，或继续用大肥鱼。选了服装之后，「保持服装」会暂时让位给这套衣服。选了脸部之后，五官、表情和发型改用这张参考。
-5. 云端生图的密钥可以在右上角「生图设置」里填写。Infistar 排在第一位，默认根地址是 `https://infistar.cc/v1`，默认生图模型是 `gpt-image-2`。点「获取模型列表」会读取当前 Key 在 `GET /v1/models` 里实际可用的模型。服务端已配置 `ANTHROPIC_AUTH_TOKEN` 或 `POSE_MUSE_API_KEY` 时，网页的密钥栏可以留空，但只在当前选中的服务商和根地址与服务端一致时才会用上。手动填写的密钥保存在当前浏览器。装进 DeepSeek Harness 后，生图请求带上的密钥也会写入插件配置，供 agent 工具使用。
+5. 云端生图的密钥可以在右上角「生图设置」里填写。Infistar 排在第一位，默认根地址是 `https://infistar.cc/v1`，默认生图模型是 `gpt-image-2`。点「获取模型列表」会读取当前 Key 在 `GET /v1/models` 里实际可用的模型。服务端已配置 `ANTHROPIC_AUTH_TOKEN`，或同时配置了 `POSE_MUSE_API_KEY` 和对应的 `POSE_MUSE_PROVIDER` 时，网页的密钥栏可以留空，但只在当前选中的服务商和根地址与服务端一致时才会用上。Infistar 还要求 `POSE_MUSE_PROVIDER=infistar`，否则请改用 `ANTHROPIC_AUTH_TOKEN`。手动填写的密钥保存在当前浏览器。装进 DeepSeek Harness 后，生图请求带上的密钥也会写入插件配置，供 agent 工具使用。
 6. 没有密钥时，右侧仍会写出每一张图的提示词，可以复制到已安装的 `dsh-image-gen` 里生图。参考图顺序是角色、可选的脸部参考、可选的没有人物的衣服、姿势线稿。
 7. 姿势和服装页都有「自定义」。可以上传参考图，也可以写一句描述，让当前接口把描述扩写成提示词再生成参考图。姿势参考偏向线稿。服装参考会先生成一位穿着这套衣服的模特，再把人抠掉，只留下衣服。没有密钥或文本接口不可用时，会在本地扩写，提示词仍可复制。自定义内容只存在这台浏览器里。
 8. 出图成功后会出现在右侧「历史」。刷新后还在。点开可以看当时的参数，「再用」会恢复姿势、服装、脸部和补充描述，然后再出图。可以删除一条，或清空全部。存储快满时会提示清理。
