@@ -42,6 +42,45 @@ DeepSeek Harness 插件，也是一个可以单独打开的姿势工作室。从
 
 ![Harness 里的澜姿工作室](docs/harness.jpg)
 
+## ❤️ Sponsors
+
+<table>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"><img src="docs/sponsors/infistar.png" alt="澜姿 × Infistar 无限星河AI" width="340"></a>
+<br>
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">infistar.cc</a>
+</td>
+<td>
+澜姿 × <a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">Infistar 无限星河AI</a>｜Claude、GPT、Gemini、Grok、DeepSeek 等全家桶，一个 Key，官方价的零头<br>
+💥 低至官方 0.1 折，省 99%：同样的模型，只花官方价的零头<br>
+✅ 官方渠道，100% 官方纯血模型：不降智、不掺水，每个模型都能验真<br>
+⚡ 上千线路安全冗余自动切换：一条线出问题马上换下一条，不再总是报错<br>
+🧩 200+ 个模型、16 个品牌：文本、图片、视频一个 Key 全搞定<br>
+🏆 100+ 顶级开源项目都在推荐，最高 10 万+ star<br>
+🎯 姿势换装生图与多模态创作一站调用，不再折腾多个平台 Key<br>
+🎁 澜姿用户专属：通过专属链接注册直接送 ¥5
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image"><img src="docs/sponsors/mozhenzhen.png" alt="澜姿 × 模真真" width="340"></a>
+<br>
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a>
+</td>
+<td>
+🐼 <strong>合作推荐：买 AI 别花冤枉钱！怕买贵？怕假模型？怕被坑？花钱前先查【模真真】</strong>
+<ul>
+<li>🏷️ <strong>怕花冤枉钱买贵了？【比价】</strong> 2000+ 模型 · 35 万+ 渠道，官方订阅、按量 API 与套餐换算同台对比，哪家便宜直接排好。</li>
+<li>🛡️ <strong>怕买到掺假、降智模型？【验真】</strong> 5000+ 中转站 · 10 万份报告，看真实用户口碑、查模型真假，查清套壳和降智。</li>
+<li>🧭 <strong>怕买号被坑？【买号/充值导航】</strong> 1200+ 号商 · 2 万+ 商品（成品号/代充/团队席位），买前看清价格、发货速度与售后质保。</li>
+<li>🎁 <strong>想找免费额度？【羊毛】</strong> 每天更新免费额度和羊毛活动，整理公益站合集，免费额度随时领。</li>
+<li>⭐ <strong>全部免费 · 模真真自己不卖任何 AI 服务，排名只看数据</strong> 👉 去查一查：<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a></li>
+</ul>
+</td>
+</tr>
+</table>
+
 ## 本地工作室
 
 Docker 和 Node.js 任选一种即可启动同一个网页版工作室。图片由你在「生图设置」里选择的服务生成。
