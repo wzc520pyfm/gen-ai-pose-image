@@ -94,7 +94,7 @@ export function SettingsDialog({
           <p className="text-xs leading-5 text-muted-foreground">
             {settings.provider === "infistar" ? (
               <>
-                推送使用
+                推荐使用
                 <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">无限星河 Infistar</a>
                 ，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。
                 <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">立即获取</a>
