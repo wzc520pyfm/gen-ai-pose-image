@@ -57,9 +57,10 @@ function useProviderRequest<T>(input: object, read: (payload: Partial<ModelListR
   return { ...state, run }
 }
 
-export function CloudModelSettings({ settings, patch }: {
+export function CloudModelSettings({ settings, patch, autoList = false }: {
   settings: StudioSettings
   patch: (change: Partial<StudioSettings>) => void
+  autoList?: boolean
 }) {
   const { provider, apiKey, baseURL, model, textModel } = settings
   const connection = { provider, apiKey, baseURL }
@@ -80,6 +81,17 @@ export function CloudModelSettings({ settings, patch }: {
   })
   const checking = directoryAction === "check"
   const directory = checking ? check : list
+  const listRun = useRef(list.run)
+  const connectionKey = `${provider}\n${apiKey}\n${baseURL}`
+  useEffect(() => {
+    listRun.current = list.run
+  }, [list.run])
+  useEffect(() => {
+    if (!autoList) return
+    setDirectoryAction("list")
+    const timer = setTimeout(() => void listRun.current(), 400)
+    return () => clearTimeout(timer)
+  }, [autoList, connectionKey])
   const directoryBusy = check.busy || list.busy
   let directoryStatus = directory.error || "测试连接仅读取模型目录。"
   if (directory.busy) directoryStatus = checking ? "正在检测连接…" : "正在获取模型列表…"

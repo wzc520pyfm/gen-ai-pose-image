@@ -1564,15 +1564,35 @@ function getBuiltinModel(id) {
 
 // shared/generate.mjs
 var BLOCKED_HOSTS = /* @__PURE__ */ new Set(["169.254.169.254", "metadata.google.internal"]);
+var INFISTAR_HOSTS = /* @__PURE__ */ new Set(["infistar.cc", "www.infistar.cc", "infistar.ai", "www.infistar.ai"]);
 function defaultModel(provider) {
+  if (provider === "infistar") return "gpt-image-2";
   if (provider === "gemini") return "gemini-2.5-flash-image";
   if (provider === "seedream") return "doubao-seedream-5-0-flash-260915";
   return "gpt-image-1";
 }
 function defaultBaseURL(provider) {
+  if (provider === "infistar") return "https://infistar.cc/v1";
   if (provider === "gemini") return "https://generativelanguage.googleapis.com/v1beta";
   if (provider === "seedream") return "https://ark.cn-beijing.volces.com/api/v3";
   return "https://api.openai.com/v1";
+}
+function rewriteInfistarBase(baseURL) {
+  const text = String(baseURL ?? "").trim();
+  if (!text) return "";
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return text;
+  }
+  if (!INFISTAR_HOSTS.has(url.hostname.toLowerCase())) return text;
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path) return text.replace(/\/$/, "");
+  url.pathname = "/v1";
+  url.search = "";
+  url.hash = "";
+  return url.toString().replace(/\/$/, "");
 }
 function assertBaseURL(baseURL) {
   const text = String(baseURL ?? "").trim();
@@ -11885,7 +11905,7 @@ function CustomReferencePanel({
       return;
     }
     if (!hasKey) {
-      setError(settings.engine === "comfyui" ? "没有保存云端密钥，不能生成参考图。先选 Seedream、Gemini 或 OpenAI 填好密钥。提示词仍可复制。" : "没有密钥，不能生成参考图。提示词可以复制。");
+      setError(settings.engine === "comfyui" ? "没有保存云端密钥，不能生成参考图。先选 Infistar、Seedream、Gemini 或 OpenAI 填好密钥。提示词仍可复制。" : "没有密钥，不能生成参考图。提示词可以复制。");
       return;
     }
     setBusy(generateBusy);
@@ -12898,7 +12918,7 @@ function textModelFor(provider, textModel) {
   const name2 = String(textModel ?? "").trim();
   if (name2) return name2;
   if (provider === "gemini") return "gemini-2.5-flash";
-  if (provider === "openai") return "gpt-4o-mini";
+  if (provider === "openai" || provider === "infistar") return "gpt-4o-mini";
   return "doubao-seed-2-1-pro-260628";
 }
 
@@ -12945,7 +12965,7 @@ function useProviderRequest(input, read) {
   }
   return { ...state, run };
 }
-function CloudModelSettings({ settings, patch }) {
+function CloudModelSettings({ settings, patch, autoList = false }) {
   const { provider, apiKey, baseURL, model, textModel } = settings;
   const connection = { provider, apiKey, baseURL };
   const [directoryAction, setDirectoryAction] = (0, import_react13.useState)("check");
@@ -12965,6 +12985,19 @@ function CloudModelSettings({ settings, patch }) {
   });
   const checking = directoryAction === "check";
   const directory = checking ? check : list;
+  const listRun = (0, import_react13.useRef)(list.run);
+  const connectionKey = `${provider}
+${apiKey}
+${baseURL}`;
+  (0, import_react13.useEffect)(() => {
+    listRun.current = list.run;
+  }, [list.run]);
+  (0, import_react13.useEffect)(() => {
+    if (!autoList) return;
+    setDirectoryAction("list");
+    const timer = setTimeout(() => void listRun.current(), 400);
+    return () => clearTimeout(timer);
+  }, [autoList, connectionKey]);
   const directoryBusy = check.busy || list.busy;
   let directoryStatus = directory.error || "测试连接仅读取模型目录。";
   if (directory.busy) directoryStatus = checking ? "正在检测连接…" : "正在获取模型列表…";
@@ -13070,8 +13103,19 @@ function Label({ className, ...props }) {
   );
 }
 
+// shared/credentials.mjs
+function sameProviderRoot(provider, first, second) {
+  try {
+    const canonical = (url) => assertBaseURL(rewriteInfistarBase(url)) || defaultBaseURL(provider);
+    return canonical(first) === canonical(second);
+  } catch {
+    return false;
+  }
+}
+
 // components/settings-dialog.tsx
 var import_jsx_runtime31 = require("react/jsx-runtime");
+var INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link";
 function SettingsDialog({
   open: open3,
   onOpenChange,
@@ -13108,6 +13152,7 @@ function SettingsDialog({
     patch({ provider, engine: "cloud" });
   }
   const local = settings.engine === "comfyui";
+  const serverReady = Boolean(server?.keyConfigured && server.provider === settings.provider && sameProviderRoot(settings.provider, settings.baseURL || server.baseURL, server.baseURL));
   return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Dialog, { open: open3, onOpenChange, children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(DialogContent, { className: "max-h-[min(85dvh,85%)] max-w-[min(32rem,calc(100%-2rem))] overflow-y-auto", children: [
     /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(DialogHeader, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(DialogTitle3, { children: "生图设置" }),
@@ -13115,6 +13160,7 @@ function SettingsDialog({
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-3", children: [
       /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "flex flex-wrap gap-2", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "infistar" ? "default" : "outline", onClick: () => chooseProvider("infistar"), children: "Infistar" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "seedream" ? "default" : "outline", onClick: () => chooseProvider("seedream"), children: "Seedream" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "gemini" ? "default" : "outline", onClick: () => chooseProvider("gemini"), children: "Gemini" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "openai" ? "default" : "outline", onClick: () => chooseProvider("openai"), children: "OpenAI" }),
@@ -13132,14 +13178,20 @@ function SettingsDialog({
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: "outline", disabled: checking, onClick: () => void checkConnection(), children: checking ? "检查中…" : "测试连接" }),
         connection ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { role: "status", className: "text-xs leading-5", children: connection }) : null
       ] }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: settings.provider === "seedream" ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。" : settings.provider === "gemini" ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。" : "会先把模特图和姿势线稿交给 images/edits。接口不支持编辑时，自动改走文生图，并在结果上标明。" }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: settings.provider === "infistar" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+          "推荐使用",
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: INFISTAR_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "无限星河 Infistar" }),
+          "，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。",
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: INFISTAR_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "立即获取" }),
+          "。"
+        ] }) : settings.provider === "seedream" ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。" : settings.provider === "gemini" ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。" : "会先把模特图和姿势线稿交给 images/edits。接口不支持编辑时，自动改走文生图，并在结果上标明。" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-1.5 text-sm", children: [
           /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "flex items-center gap-1", children: [
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("label", { htmlFor: apiKeyId, children: "API Key" }),
-            settings.provider === "seedream" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
+            settings.provider === "infistar" || settings.provider === "seedream" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
               "a",
               {
-                href: "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
+                href: settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
                 target: "_blank",
                 rel: "noopener noreferrer",
                 "aria-label": "去申请 API Key",
@@ -13149,7 +13201,7 @@ function SettingsDialog({
               }
             ) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Input3, { id: apiKeyId, type: "password", autoComplete: "off", value: settings.apiKey, onChange: (event) => patch({ apiKey: event.target.value }), placeholder: settings.provider === "seedream" ? "填入火山方舟 API Key" : "填入 API Key" })
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Input3, { id: apiKeyId, type: "password", autoComplete: "off", value: settings.apiKey, onChange: (event) => patch({ apiKey: event.target.value }), placeholder: settings.provider === "infistar" ? "留空则使用服务端 ANTHROPIC_AUTH_TOKEN" : settings.provider === "seedream" ? "填入火山方舟 API Key" : "填入 API Key" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Field, { label: "接口根地址", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
           Input3,
@@ -13159,7 +13211,7 @@ function SettingsDialog({
             placeholder: server?.provider === settings.provider && server.baseURL || defaultBaseURL(settings.provider)
           }
         ) }),
-        open3 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(CloudModelSettings, { settings, patch }, settings.provider)
+        open3 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(CloudModelSettings, { settings, patch, autoList: settings.provider === "infistar" && (Boolean(settings.apiKey.trim()) || serverReady) }, settings.provider)
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-2", children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Label, { children: "比例" }),
@@ -13440,10 +13492,10 @@ var DEFAULT_SETTINGS = {
   engine: "cloud",
   comfyuiURL: DEFAULT_COMFYUI_URL,
   comfyuiToken: "",
-  provider: "gemini",
+  provider: "infistar",
   apiKey: "",
-  baseURL: defaultBaseURL("gemini"),
-  model: defaultModel("gemini"),
+  baseURL: defaultBaseURL("infistar"),
+  model: defaultModel("infistar"),
   textModel: "",
   aspectRatio: "3:4",
   keepOutfit: true,
@@ -13459,7 +13511,7 @@ function cloudKey(provider) {
   return `lanpose-cloud-${provider}-v1`;
 }
 function isProvider(value) {
-  return value === "openai" || value === "gemini" || value === "seedream";
+  return value === "infistar" || value === "openai" || value === "gemini" || value === "seedream";
 }
 function readValue(key) {
   if (typeof window === "undefined") return;
@@ -13488,8 +13540,11 @@ function legacyOwner(stored) {
   if (selected === "openai") return selected;
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : "";
   if (!root) return selected;
-  for (const provider of ["gemini", "seedream", "openai"]) {
-    if (root === defaultBaseURL(provider)) return provider;
+  for (const provider of ["infistar", "gemini", "seedream", "openai"]) {
+    const infistarHost = provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai" || root === defaultBaseURL("infistar"));
+    if (root !== defaultBaseURL(provider) && !infistarHost) continue;
+    if (infistarHost && isProvider(stored.provider) && stored.provider !== "infistar") continue;
+    return provider;
   }
   if (/\/v1$/i.test(root) && typeof stored.model === "string" && /^(?:gpt-image|chatgpt-image|dall-e)(?:-|$)/i.test(stored.model.trim())) return "openai";
   return selected;
@@ -13575,16 +13630,6 @@ function saveSettings(current, edits, server) {
     window.localStorage.setItem(SELECTION, JSON.stringify({ provider: next.provider, engine: next.engine }));
   }
   return next;
-}
-
-// shared/credentials.mjs
-function sameProviderRoot(provider, first, second) {
-  try {
-    const canonical = (url) => assertBaseURL(url) || defaultBaseURL(provider);
-    return canonical(first) === canonical(second);
-  } catch {
-    return false;
-  }
 }
 
 // components/studio.tsx
@@ -14229,7 +14274,7 @@ function StudioFrame({ embedded }) {
       extraPrompt,
       onExtraPrompt: setExtraPrompt,
       localMode: settings.engine === "comfyui",
-      providerLabel: settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini",
+      providerLabel: settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini",
       aspectRatio: settings.aspectRatio,
       mode: settings.mode,
       keepOutfit: settings.keepOutfit,
@@ -14354,7 +14399,7 @@ function StudioFrame({ embedded }) {
           sheetError,
           hasKey: hasCloudKey,
           onOpenSettings: () => {
-            setSheetError(settings.engine === "comfyui" ? "多视角 sheet 要用云端生图。请先选 Seedream、Gemini 或 OpenAI，并填写 API Key。" : "先在设置里填写 API Key。");
+            setSheetError(settings.engine === "comfyui" ? "多视角 sheet 要用云端生图。请先选 Infistar、Seedream、Gemini 或 OpenAI，并填写 API Key。" : "先在设置里填写 API Key。");
             setSettingsOpen(true);
           }
         }
@@ -14430,7 +14475,7 @@ function StudioFrame({ embedded }) {
         /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(DialogDescription3, { children: "澜姿发布在 npm，包名是 gen-ai-pose-image。在已经装好 Harness 的机器上执行下面的命令，重启后左侧栏会出现「澜姿 / 工作室」，Agent 也能直接调用姿势生图。" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("pre", { className: "overflow-auto rounded-xl bg-muted p-3 text-xs leading-5", children: "dsh plugin --profile web add gen-ai-pose-image" }),
-      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: "网页工作室要在设置里填自己的 API Key。Harness 插件出图时，用启动环境里的 POSE_MUSE_API_KEY。" })
+      /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { className: "text-xs leading-5 text-muted-foreground", children: "网页工作室优先用无限星河 Infistar。密钥可写在设置里，或由服务端的 ANTHROPIC_AUTH_TOKEN / POSE_MUSE_API_KEY 提供。" })
     ] }) }),
     /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(Dialog, { open: adultAsk !== null, onOpenChange: (open3) => {
       if (!open3) setAdultAsk(null);

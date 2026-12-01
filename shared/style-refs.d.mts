@@ -11,7 +11,7 @@ export function loadStyleRefs(kind: "pose" | "costume", deps?: {
 
 export function generateStyledReference(input: {
   kind?: string
-  provider: "gemini" | "openai" | "seedream"
+  provider: "infistar" | "gemini" | "openai" | "seedream"
   apiKey: string
   baseURL?: string
   model?: string

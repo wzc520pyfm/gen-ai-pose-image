@@ -17,16 +17,47 @@ export function providerFetch(baseURL) {
   }
 }
 
+const INFISTAR_HOSTS = new Set(["infistar.cc", "www.infistar.cc", "infistar.ai", "www.infistar.ai"])
+
+export function isCloudProvider(provider) {
+  return provider === "infistar" || provider === "openai" || provider === "gemini" || provider === "seedream"
+}
+
 export function defaultModel(provider) {
+  if (provider === "infistar") return "gpt-image-2"
   if (provider === "gemini") return "gemini-2.5-flash-image"
   if (provider === "seedream") return "doubao-seedream-5-0-flash-260915"
   return "gpt-image-1"
 }
 
 export function defaultBaseURL(provider) {
+  if (provider === "infistar") return "https://infistar.cc/v1"
   if (provider === "gemini") return "https://generativelanguage.googleapis.com/v1beta"
   if (provider === "seedream") return "https://ark.cn-beijing.volces.com/api/v3"
   return "https://api.openai.com/v1"
+}
+
+// Infistar's Anthropic-style base is the site origin. OpenAI-compatible calls live under /v1.
+export function rewriteInfistarBase(baseURL) {
+  const text = String(baseURL ?? "").trim()
+  if (!text) return ""
+  let url
+  try {
+    url = new URL(text)
+  } catch {
+    return text
+  }
+  if (!INFISTAR_HOSTS.has(url.hostname.toLowerCase())) return text
+  const path = url.pathname.replace(/\/+$/, "")
+  if (path) return text.replace(/\/$/, "")
+  url.pathname = "/v1"
+  url.search = ""
+  url.hash = ""
+  return url.toString().replace(/\/$/, "")
+}
+
+export function providerRoot(provider, baseURL) {
+  return rewriteInfistarBase(assertBaseURL(baseURL)) || defaultBaseURL(provider)
 }
 
 const SEEDREAM_SIZE = {
@@ -160,14 +191,15 @@ export async function generateImage({
   if (!apiKey) throw new Error("还没有填写 API Key")
   const linked = linkSignal(signal, timeoutMs)
   const chosenModel = model || defaultModel(provider)
+  const root = providerRoot(provider, baseURL)
   try {
     if (provider === "gemini") {
-      return await generateGemini({ apiKey, baseURL, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl })
+      return await generateGemini({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl })
     }
     if (provider === "seedream") {
-      return await generateSeedream({ apiKey, baseURL, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback, watermark })
+      return await generateSeedream({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback, watermark })
     }
-    return await generateOpenAI({ apiKey, baseURL, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback })
+    return await generateOpenAI({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback })
   } catch (error) {
     const timedOut = timeoutMessage(error)
     if (timedOut && !signal?.aborted) throw new Error(timedOut)

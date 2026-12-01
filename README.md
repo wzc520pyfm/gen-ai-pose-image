@@ -42,6 +42,45 @@ DeepSeek Harness 插件，也是一个可以单独打开的姿势工作室。从
 
 ![Harness 里的澜姿工作室](docs/harness.jpg)
 
+## ❤️ Sponsors
+
+<table>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"><img src="docs/sponsors/infistar.png" alt="澜姿 × Infistar 无限星河AI" width="340"></a>
+<br>
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">infistar.cc</a>
+</td>
+<td>
+澜姿 × <a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">Infistar 无限星河AI</a>｜Claude、GPT、Gemini、Grok、DeepSeek 等全家桶，一个 Key，官方价的零头<br>
+💥 低至官方 0.1 折，省 99%：同样的模型，只花官方价的零头<br>
+✅ 官方渠道，100% 官方纯血模型：不降智、不掺水，每个模型都能验真<br>
+⚡ 上千线路安全冗余自动切换：一条线出问题马上换下一条，不再总是报错<br>
+🧩 200+ 个模型、16 个品牌：文本、图片、视频一个 Key 全搞定<br>
+🏆 100+ 顶级开源项目都在推荐，最高 10 万+ star<br>
+🎯 姿势换装生图与多模态创作一站调用，不再折腾多个平台 Key<br>
+🎁 澜姿用户专属：通过专属链接注册直接送 ¥5
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image"><img src="docs/sponsors/mozhenzhen.png" alt="澜姿 × 模真真" width="340"></a>
+<br>
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a>
+</td>
+<td>
+🐼 <strong>合作推荐：买 AI 别花冤枉钱！怕买贵？怕假模型？怕被坑？花钱前先查【模真真】</strong>
+<ul>
+<li>🏷️ <strong>怕花冤枉钱买贵了？【比价】</strong> 2000+ 模型 · 35 万+ 渠道，官方订阅、按量 API 与套餐换算同台对比，哪家便宜直接排好。</li>
+<li>🛡️ <strong>怕买到掺假、降智模型？【验真】</strong> 5000+ 中转站 · 10 万份报告，看真实用户口碑、查模型真假，查清套壳和降智。</li>
+<li>🧭 <strong>怕买号被坑？【买号/充值导航】</strong> 1200+ 号商 · 2 万+ 商品（成品号/代充/团队席位），买前看清价格、发货速度与售后质保。</li>
+<li>🎁 <strong>想找免费额度？【羊毛】</strong> 每天更新免费额度和羊毛活动，整理公益站合集，免费额度随时领。</li>
+<li>⭐ <strong>全部免费 · 模真真自己不卖任何 AI 服务，排名只看数据</strong> 👉 去查一查：<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a></li>
+</ul>
+</td>
+</tr>
+</table>
+
 ## 本地工作室
 
 Docker 和 Node.js 任选一种即可启动同一个网页版工作室。图片由你在「生图设置」里选择的服务生成。
@@ -68,6 +107,10 @@ Docker 和 Node.js 任选一种即可启动同一个网页版工作室。图片�
   <pre><code class="language-dotenv">POSE_MUSE_PROVIDER=gemini
 POSE_MUSE_API_KEY=your-gemini-api-key</code></pre>
   <p>要指定模型或接口地址，可以加上 <code>POSE_MUSE_MODEL</code> 或 <code>POSE_MUSE_BASE_URL</code>。这些变量也可以通过 shell 传给 Compose。</p>
+  <p><strong>优先使用无限星河 Infistar。</strong>写入下面两行。根地址可以不带 <code>/v1</code>，工作室会补上。如果上面已经写了 <code>POSE_MUSE_PROVIDER=gemini</code>，请删掉或改掉这一行，否则服务端仍走 Gemini。打开生图设置后，模型下拉来自该 Key 的 <code>GET /v1/models</code>：带 <code>image-generation</code> 的是生图模型，带聊天端点的是文本模型。</p>
+  <pre><code class="language-dotenv">ANTHROPIC_BASE_URL=https://infistar.cc
+ANTHROPIC_AUTH_TOKEN=你的无限星河 API Key</code></pre>
+  <p>网页密钥栏留空时，只有当前选中的服务商和接口根地址与服务端一致，才会用上服务端密钥。Infistar 读的是 <code>ANTHROPIC_AUTH_TOKEN</code>。只配置 <code>POSE_MUSE_API_KEY</code> 时，还要写上 <code>POSE_MUSE_PROVIDER=infistar</code>，否则选中 Infistar 不会用到这把密钥。能访问这个服务的人都可以花掉这两把密钥，请只在自己的电脑或可信网络上打开。</p>
 </details>
 
 <details>
@@ -108,7 +151,7 @@ npm run dev</code></pre>
 2. 切到「服装」可以单选一套衣服。春夏秋冬和派对默认可见；内衣、泳装、性感需要打开「成人向」。
 3. 切到「脸部」可以单选一张脸部参考。可以按脸部特写或造型、发长筛选，也可以搜索编号和造型名，或点「随机一张」。不选则保持角色原来的脸。
 4. 左侧可以导入其他模特，或继续用大肥鱼。选了服装之后，「保持服装」会暂时让位给这套衣服。选了脸部之后，五官、表情和发型改用这张参考。
-5. 云端生图的密钥可以在右上角「生图设置」里填写。服务端已为该接口配置密钥时，网页的密钥栏可以留空。手动填写的密钥保存在当前浏览器。装进 DeepSeek Harness 后，生图请求带上的密钥也会写入插件配置，供 agent 工具使用。
+5. 云端生图的密钥可以在右上角「生图设置」里填写。Infistar 排在第一位，默认根地址是 `https://infistar.cc/v1`，默认生图模型是 `gpt-image-2`。点「获取模型列表」会读取当前 Key 在 `GET /v1/models` 里实际可用的模型。服务端已配置 `ANTHROPIC_AUTH_TOKEN`，或同时配置了 `POSE_MUSE_API_KEY` 和对应的 `POSE_MUSE_PROVIDER` 时，网页的密钥栏可以留空，但只在当前选中的服务商和根地址与服务端一致时才会用上。Infistar 还要求 `POSE_MUSE_PROVIDER=infistar`，否则请改用 `ANTHROPIC_AUTH_TOKEN`。手动填写的密钥保存在当前浏览器。装进 DeepSeek Harness 后，生图请求带上的密钥也会写入插件配置，供 agent 工具使用。
 6. 没有密钥时，右侧仍会写出每一张图的提示词，可以复制到已安装的 `dsh-image-gen` 里生图。参考图顺序是角色、可选的脸部参考、可选的没有人物的衣服、姿势线稿。
 7. 姿势和服装页都有「自定义」。可以上传参考图，也可以写一句描述，让当前接口把描述扩写成提示词再生成参考图。姿势参考偏向线稿。服装参考会先生成一位穿着这套衣服的模特，再把人抠掉，只留下衣服。没有密钥或文本接口不可用时，会在本地扩写，提示词仍可复制。自定义内容只存在这台浏览器里。
 8. 出图成功后会出现在右侧「历史」。刷新后还在。点开可以看当时的参数，「再用」会恢复姿势、服装、脸部和补充描述，然后再出图。可以删除一条，或清空全部。存储快满时会提示清理。

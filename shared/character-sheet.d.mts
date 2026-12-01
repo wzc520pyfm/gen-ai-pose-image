@@ -7,7 +7,7 @@ export function loadLayoutSheet(deps?: {
 }): Promise<{ mediaType: string; buffer: Buffer; role: string }>
 
 export function generateCharacterSheet(input: {
-  provider: "gemini" | "openai" | "seedream"
+  provider: "infistar" | "gemini" | "openai" | "seedream"
   apiKey: string
   baseURL?: string
   model?: string

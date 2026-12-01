@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { generateCharacterSheet } from "@/shared/character-sheet.mjs"
 import { statusForStudioError } from "@/shared/http-status.mjs"
 import { applyEnvCredentials } from "@/shared/credentials.mjs"
-import { assertBaseURL, defaultModel } from "@/shared/generate.mjs"
+import { assertBaseURL, defaultModel, isCloudProvider } from "@/shared/generate.mjs"
 
 export const maxDuration = 300
 
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "先导入一张模特照片" }, { status: 400 })
   }
   const filled = applyEnvCredentials(body)
-  const provider = filled.provider === "openai" || filled.provider === "seedream" || filled.provider === "gemini" ? filled.provider : null
+  const provider = isCloudProvider(filled.provider) ? filled.provider : null
   if (!provider) return NextResponse.json({ error: "不支持的生图接口" }, { status: 400 })
   const apiKey = typeof filled.apiKey === "string" ? filled.apiKey.trim() : ""
   if (!apiKey) return NextResponse.json({ error: "还没有填写 API Key" }, { status: 400 })

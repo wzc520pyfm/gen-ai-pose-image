@@ -42,6 +42,45 @@ Inside Harness, the sidebar item is 「澜姿 / 工作室」. Opening it shows t
 
 ![Studio inside Harness](docs/harness.jpg)
 
+## ❤️ Sponsors
+
+<table>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"><img src="docs/sponsors/infistar.png" alt="澜姿 × Infistar 无限星河AI" width="340"></a>
+<br>
+<a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">infistar.cc</a>
+</td>
+<td>
+澜姿 × <a href="https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link">Infistar 无限星河AI</a>｜Claude、GPT、Gemini、Grok、DeepSeek 等全家桶，一个 Key，官方价的零头<br>
+💥 低至官方 0.1 折，省 99%：同样的模型，只花官方价的零头<br>
+✅ 官方渠道，100% 官方纯血模型：不降智、不掺水，每个模型都能验真<br>
+⚡ 上千线路安全冗余自动切换：一条线出问题马上换下一条，不再总是报错<br>
+🧩 200+ 个模型、16 个品牌：文本、图片、视频一个 Key 全搞定<br>
+🏆 100+ 顶级开源项目都在推荐，最高 10 万+ star<br>
+🎯 姿势换装生图与多模态创作一站调用，不再折腾多个平台 Key<br>
+🎁 澜姿用户专属：通过专属链接注册直接送 ¥5
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle" width="360">
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image"><img src="docs/sponsors/mozhenzhen.png" alt="澜姿 × 模真真" width="340"></a>
+<br>
+<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a>
+</td>
+<td>
+🐼 <strong>合作推荐：买 AI 别花冤枉钱！怕买贵？怕假模型？怕被坑？花钱前先查【模真真】</strong>
+<ul>
+<li>🏷️ <strong>怕花冤枉钱买贵了？【比价】</strong> 2000+ 模型 · 35 万+ 渠道，官方订阅、按量 API 与套餐换算同台对比，哪家便宜直接排好。</li>
+<li>🛡️ <strong>怕买到掺假、降智模型？【验真】</strong> 5000+ 中转站 · 10 万份报告，看真实用户口碑、查模型真假，查清套壳和降智。</li>
+<li>🧭 <strong>怕买号被坑？【买号/充值导航】</strong> 1200+ 号商 · 2 万+ 商品（成品号/代充/团队席位），买前看清价格、发货速度与售后质保。</li>
+<li>🎁 <strong>想找免费额度？【羊毛】</strong> 每天更新免费额度和羊毛活动，整理公益站合集，免费额度随时领。</li>
+<li>⭐ <strong>全部免费 · 模真真自己不卖任何 AI 服务，排名只看数据</strong> 👉 去查一查：<a href="https://mozhenzhen.com/go/gen-ai-pose-image">mozhenzhen.com</a></li>
+</ul>
+</td>
+</tr>
+</table>
+
 ## Local studio
 
 Choose either Docker or Node.js to run the same web studio. The service you select in Image settings generates the images.
@@ -68,6 +107,10 @@ Run `docker compose logs -f web` to view logs. To stop the studio and free its p
   <pre><code class="language-dotenv">POSE_MUSE_PROVIDER=gemini
 POSE_MUSE_API_KEY=your-gemini-api-key</code></pre>
   <p>To specify a model or API base URL, set <code>POSE_MUSE_MODEL</code> or <code>POSE_MUSE_BASE_URL</code>, respectively. You can also pass these variables to Compose through your shell.</p>
+  <p><strong>Prefer Infistar.</strong> Add the two lines below. The origin does not need <code>/v1</code>; the studio appends it. If <code>POSE_MUSE_PROVIDER=gemini</code> is already set, remove or replace that line, or the server keeps using Gemini. The model menu comes from that key's <code>GET /v1/models</code>: <code>image-generation</code> entries are image models, and chat endpoints are text models.</p>
+  <pre><code class="language-dotenv">ANTHROPIC_BASE_URL=https://infistar.cc
+ANTHROPIC_AUTH_TOKEN=your-infistar-api-key</code></pre>
+  <p>An empty key field uses the server key only when the selected provider and API root match the server. Infistar reads <code>ANTHROPIC_AUTH_TOKEN</code>. <code>POSE_MUSE_API_KEY</code> reaches Infistar only when <code>POSE_MUSE_PROVIDER=infistar</code> is also set. Anyone who can reach this server can spend either key, so keep the studio on your own computer or a trusted network.</p>
 </details>
 
 <details>
@@ -108,7 +151,7 @@ npm run dev</code></pre>
 2. Switch to Costumes to pick one outfit. Spring, summer, autumn, winter, and party are visible by default. Lingerie, swimwear, and sexy need “成人向”.
 3. Switch to 脸部 to pick one face reference. Filter by section and hair length, search ids and style names, or use 随机一张. Leave it empty to keep the character's own face.
 4. Import another model on the left, or keep Dafeiyu. After a costume is selected, “保持服装” steps aside for that outfit. After a face is selected, features, expression, and hairstyle follow that reference.
-5. Enter a cloud provider key under Image settings at the top right, or leave the field empty if the server has a key for that API. The browser stores keys you enter here. Inside DeepSeek Harness, a generation request that includes a key also saves it in the plugin configuration for the agent tools.
+5. Enter a cloud provider key under Image settings at the top right. Infistar is the first choice, with default root `https://infistar.cc/v1` and default image model `gpt-image-2`. “获取模型列表” reads the models that key can call from `GET /v1/models`. Leave the key empty when the server already has `ANTHROPIC_AUTH_TOKEN`, or `POSE_MUSE_API_KEY` together with `POSE_MUSE_PROVIDER` for that same provider, and the selected provider and root match that server configuration. For Infistar, `POSE_MUSE_API_KEY` also needs `POSE_MUSE_PROVIDER=infistar`; otherwise set `ANTHROPIC_AUTH_TOKEN`. The browser stores keys you enter here. Inside DeepSeek Harness, a generation request that includes a key also saves it in the plugin configuration for the agent tools.
 6. Without a key, the right side still writes a prompt for each image. Copy it into an installed `dsh-image-gen`. Reference order is character, optional face, optional outfit with no person, then pose sketch.
 7. Both the pose and costume pages have a Custom section. Upload a reference, or write a short description and let the current provider expand it into an image prompt before generating a reference. Pose references lean toward line art. Costume references are made by first generating a model wearing the outfit, then removing the person so only the clothes remain. With no key, or when the text API is unavailable, the prompt is expanded locally and can still be copied. Custom items stay in this browser.
 8. Successful images show up under History on the right and remain after refresh. Open one to see the parameters. Use again restores the poses, costume, face, and extra prompt so you can generate again. Delete one entry or clear them all. A warning appears when browser storage is nearly full.

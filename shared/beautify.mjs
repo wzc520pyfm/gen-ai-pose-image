@@ -1,13 +1,13 @@
 import { costumeBeautifyRole } from "./costume-prompt.mjs"
 import { POSE_STYLE_LOCK, expandReferencePrompt } from "./custom.mjs"
-import { defaultBaseURL, geminiRoot, providerFetch, redact } from "./generate.mjs"
+import { geminiRoot, isCloudProvider, providerFetch, providerRoot, redact } from "./generate.mjs"
 
 /** Empty uses the provider default. A filled id is sent as written, even if it looks like an image model. */
 export function textModelFor(provider, textModel) {
   const name = String(textModel ?? "").trim()
   if (name) return name
   if (provider === "gemini") return "gemini-2.5-flash"
-  if (provider === "openai") return "gpt-4o-mini"
+  if (provider === "openai" || provider === "infistar") return "gpt-4o-mini"
   return "doubao-seed-2-1-pro-260628"
 }
 
@@ -91,7 +91,7 @@ async function geminiText({ apiKey, baseURL, model, instruction, fetchImpl, sign
 }
 
 async function chatText({ provider, apiKey, baseURL, model, instruction, fetchImpl, signal }) {
-  const root = (String(baseURL || "").trim() || defaultBaseURL(provider === "seedream" ? "seedream" : "openai")).replace(/\/$/, "")
+  const root = providerRoot(provider === "seedream" || provider === "infistar" ? provider : "openai", baseURL)
   const response = await fetchImpl(`${root}/chat/completions`, {
     method: "POST",
     headers: {
@@ -139,7 +139,7 @@ export async function beautifyPrompt({
   }
   const key = String(apiKey || "").trim()
   if (!key) return templateResult(input)
-  const chosen = provider === "openai" || provider === "gemini" || provider === "seedream" ? provider : "gemini"
+  const chosen = isCloudProvider(provider) ? provider : "gemini"
   try {
     const text = chosen === "gemini"
       ? await geminiText({

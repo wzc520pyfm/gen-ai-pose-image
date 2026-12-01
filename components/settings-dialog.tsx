@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import type { StudioSettings } from "@/lib/settings"
-import type { ServerProviderStatus } from "@/shared/credentials.mjs"
+import { sameProviderRoot, type ServerProviderStatus } from "@/shared/credentials.mjs"
 import { defaultBaseURL } from "@/shared/generate.mjs"
 import { ASPECT_LABEL, ASPECT_RATIOS, type AspectRatio, type ProviderId } from "@/lib/types"
 import { checkComfyConnection } from "@/shared/comfyui-client.mjs"
+
+const INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"
 
 export function SettingsDialog({
   open,
@@ -56,6 +58,7 @@ export function SettingsDialog({
   }
 
   const local = settings.engine === "comfyui"
+  const serverReady = Boolean(server?.keyConfigured && server.provider === settings.provider && sameProviderRoot(settings.provider, settings.baseURL || server.baseURL, server.baseURL))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -66,6 +69,7 @@ export function SettingsDialog({
         </DialogHeader>
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
+            <Button variant={!local && settings.provider === "infistar" ? "default" : "outline"} onClick={() => chooseProvider("infistar")}>Infistar</Button>
             <Button variant={!local && settings.provider === "seedream" ? "default" : "outline"} onClick={() => chooseProvider("seedream")}>Seedream</Button>
             <Button variant={!local && settings.provider === "gemini" ? "default" : "outline"} onClick={() => chooseProvider("gemini")}>Gemini</Button>
             <Button variant={!local && settings.provider === "openai" ? "default" : "outline"} onClick={() => chooseProvider("openai")}>OpenAI</Button>
@@ -88,7 +92,15 @@ export function SettingsDialog({
           ) : (
             <>
           <p className="text-xs leading-5 text-muted-foreground">
-            {settings.provider === "seedream"
+            {settings.provider === "infistar" ? (
+              <>
+                推荐使用
+                <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">无限星河 Infistar</a>
+                ，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。
+                <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">立即获取</a>
+                。
+              </>
+            ) : settings.provider === "seedream"
               ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。"
               : settings.provider === "gemini"
                 ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。"
@@ -97,9 +109,9 @@ export function SettingsDialog({
           <div className="grid gap-1.5 text-sm">
             <div className="flex items-center gap-1">
               <label htmlFor={apiKeyId}>API Key</label>
-              {settings.provider === "seedream" ? (
+              {settings.provider === "infistar" || settings.provider === "seedream" ? (
                 <a
-                  href="https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"
+                  href={settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="去申请 API Key"
@@ -110,7 +122,7 @@ export function SettingsDialog({
                 </a>
               ) : null}
             </div>
-            <Input id={apiKeyId} type="password" autoComplete="off" value={settings.apiKey} onChange={(event) => patch({ apiKey: event.target.value })} placeholder={settings.provider === "seedream" ? "填入火山方舟 API Key" : "填入 API Key"} />
+            <Input id={apiKeyId} type="password" autoComplete="off" value={settings.apiKey} onChange={(event) => patch({ apiKey: event.target.value })} placeholder={settings.provider === "infistar" ? "留空则使用服务端 ANTHROPIC_AUTH_TOKEN" : settings.provider === "seedream" ? "填入火山方舟 API Key" : "填入 API Key"} />
           </div>
           <Field label="接口根地址">
             <Input
@@ -119,7 +131,7 @@ export function SettingsDialog({
               placeholder={(server?.provider === settings.provider && server.baseURL) || defaultBaseURL(settings.provider)}
             />
           </Field>
-          {open && <CloudModelSettings key={settings.provider} settings={settings} patch={patch} />}
+          {open && <CloudModelSettings key={settings.provider} settings={settings} patch={patch} autoList={settings.provider === "infistar" && (Boolean(settings.apiKey.trim()) || serverReady)} />}
             </>
           )}
           <div className="grid gap-2">

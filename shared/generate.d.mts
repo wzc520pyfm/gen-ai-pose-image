@@ -1,5 +1,9 @@
-export function defaultModel(provider: "gemini" | "openai" | "seedream"): string
-export function defaultBaseURL(provider: "gemini" | "openai" | "seedream"): string
+export type CloudProvider = "infistar" | "gemini" | "openai" | "seedream"
+export function isCloudProvider(provider: unknown): provider is CloudProvider
+export function defaultModel(provider: CloudProvider | string): string
+export function defaultBaseURL(provider: CloudProvider | string): string
+export function rewriteInfistarBase(baseURL: string): string
+export function providerRoot(provider: string, baseURL?: string): string
 export function providerFetch(baseURL?: string): typeof fetch
 export function geminiRoot(baseURL?: string): string
 export function openAISize(aspectRatio: string): string
@@ -9,7 +13,7 @@ export function redact(text: unknown, secret?: string): string
 export function extractGeminiImage(payload: unknown): { mediaType: string; base64: string }
 export function extractOpenAIImage(payload: unknown): { mediaType: string; base64?: string; url?: string }
 export function generateImage(input: {
-  provider: "gemini" | "openai" | "seedream"
+  provider: CloudProvider
   apiKey: string
   baseURL?: string
   model?: string
