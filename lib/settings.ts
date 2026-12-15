@@ -47,7 +47,7 @@ function cloudKey(provider: ProviderId) {
 }
 
 function isProvider(value: unknown): value is ProviderId {
-  return value === "infistar" || value === "openai" || value === "gemini" || value === "seedream"
+  return value === "infistar" || value === "opendesign-go" || value === "openai" || value === "gemini" || value === "seedream"
 }
 
 function readValue(key: string): unknown {
@@ -83,7 +83,7 @@ function legacyOwner(stored: Partial<StudioSettings>): ProviderId | undefined {
   if (selected === "openai") return selected
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : ""
   if (!root) return selected
-  for (const provider of ["infistar", "gemini", "seedream", "openai"] as const) {
+  for (const provider of ["infistar", "opendesign-go", "gemini", "seedream", "openai"] as const) {
     const infistarHost = provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai" || root === defaultBaseURL("infistar"))
     if (root !== defaultBaseURL(provider) && !infistarHost) continue
     // An explicit Gemini, Seedream, or OpenAI tab keeps its protocol. A blank tab can adopt Infistar from the host.

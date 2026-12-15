@@ -94,7 +94,7 @@ Choose either Docker or Node.js to run the same web studio. The service you sele
    ```
 
 2. On that computer, open [http://127.0.0.1:43123](http://127.0.0.1:43123) in your browser. By default, only this computer can access the studio.
-3. To generate an image, open Image settings (生图设置) at the top right. For Gemini, OpenAI, or Seedream, select the provider and enter your API key. If you already run ComfyUI, select ComfyUI, enter its address, and click Test connection (测试连接). Your browser connects to ComfyUI directly. [ComfyUI connection guide](docs/comfyui-local.md)
+3. To generate an image, open Image settings (生图设置) at the top right. For [OpenDesign Go](https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_039&ref=58592bed615944d081f9f37904829ae7), Gemini, OpenAI, or Seedream, select the provider and enter your API key. If you already run ComfyUI, select ComfyUI, enter its address, and click Test connection (测试连接). Your browser connects to ComfyUI directly. [ComfyUI connection guide](docs/comfyui-local.md)
 
 Run `docker compose logs -f web` to view logs. To stop the studio and free its port, run `docker compose down`.
 

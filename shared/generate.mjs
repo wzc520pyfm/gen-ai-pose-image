@@ -20,11 +20,12 @@ export function providerFetch(baseURL) {
 const INFISTAR_HOSTS = new Set(["infistar.cc", "www.infistar.cc", "infistar.ai", "www.infistar.ai"])
 
 export function isCloudProvider(provider) {
-  return provider === "infistar" || provider === "openai" || provider === "gemini" || provider === "seedream"
+  return provider === "infistar" || provider === "opendesign-go" || provider === "openai" || provider === "gemini" || provider === "seedream"
 }
 
 export function defaultModel(provider) {
   if (provider === "infistar") return "gpt-image-2"
+  if (provider === "opendesign-go") return "seedream-5.0-flash"
   if (provider === "gemini") return "gemini-2.5-flash-image"
   if (provider === "seedream") return "doubao-seedream-5-0-flash-260915"
   return "gpt-image-1"
@@ -32,6 +33,7 @@ export function defaultModel(provider) {
 
 export function defaultBaseURL(provider) {
   if (provider === "infistar") return "https://infistar.cc/v1"
+  if (provider === "opendesign-go") return "https://amr-link.open-design.ai/v1"
   if (provider === "gemini") return "https://generativelanguage.googleapis.com/v1beta"
   if (provider === "seedream") return "https://ark.cn-beijing.volces.com/api/v3"
   return "https://api.openai.com/v1"
@@ -196,7 +198,7 @@ export async function generateImage({
     if (provider === "gemini") {
       return await generateGemini({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl })
     }
-    if (provider === "seedream") {
+    if (provider === "seedream" || (provider === "opendesign-go" && /^seedream/i.test(chosenModel))) {
       return await generateSeedream({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback, watermark })
     }
     return await generateOpenAI({ apiKey, baseURL: root, model: chosenModel, prompt, images, aspectRatio, signal: linked, fetchImpl, allowReferenceFallback })

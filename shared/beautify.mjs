@@ -7,6 +7,7 @@ export function textModelFor(provider, textModel) {
   const name = String(textModel ?? "").trim()
   if (name) return name
   if (provider === "gemini") return "gemini-2.5-flash"
+  if (provider === "opendesign-go") return "deepseek-v4.1-flash"
   if (provider === "openai" || provider === "infistar") return "gpt-4o-mini"
   return "doubao-seed-2-1-pro-260628"
 }
@@ -91,7 +92,7 @@ async function geminiText({ apiKey, baseURL, model, instruction, fetchImpl, sign
 }
 
 async function chatText({ provider, apiKey, baseURL, model, instruction, fetchImpl, signal }) {
-  const root = providerRoot(provider === "seedream" || provider === "infistar" ? provider : "openai", baseURL)
+  const root = providerRoot(provider === "seedream" || provider === "infistar" || provider === "opendesign-go" ? provider : "openai", baseURL)
   const response = await fetchImpl(`${root}/chat/completions`, {
     method: "POST",
     headers: {
