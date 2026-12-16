@@ -16,6 +16,7 @@ import { ASPECT_LABEL, ASPECT_RATIOS, type AspectRatio, type ProviderId } from "
 import { checkComfyConnection } from "@/shared/comfyui-client.mjs"
 
 const INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link"
+const OPENDESIGN_GO_REGISTER = "https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_039&ref=58592bed615944d081f9f37904829ae7"
 
 export function SettingsDialog({
   open,
@@ -70,6 +71,7 @@ export function SettingsDialog({
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">
             <Button variant={!local && settings.provider === "infistar" ? "default" : "outline"} onClick={() => chooseProvider("infistar")}>Infistar</Button>
+            <Button variant={!local && settings.provider === "opendesign-go" ? "default" : "outline"} onClick={() => chooseProvider("opendesign-go")}>OpenDesign Go</Button>
             <Button variant={!local && settings.provider === "seedream" ? "default" : "outline"} onClick={() => chooseProvider("seedream")}>Seedream</Button>
             <Button variant={!local && settings.provider === "gemini" ? "default" : "outline"} onClick={() => chooseProvider("gemini")}>Gemini</Button>
             <Button variant={!local && settings.provider === "openai" ? "default" : "outline"} onClick={() => chooseProvider("openai")}>OpenAI</Button>
@@ -100,6 +102,13 @@ export function SettingsDialog({
                 <a className="underline" href={INFISTAR_REGISTER} target="_blank" rel="noopener noreferrer">立即获取</a>
                 。
               </>
+            ) : settings.provider === "opendesign-go" ? (
+              <>
+                <a className="underline" href={OPENDESIGN_GO_REGISTER} target="_blank" rel="noopener noreferrer">OpenDesign Go</a>
+                ：一个 OpenAI 兼容 API Key 聚合 100+ 文本与多模态生图模型（默认 seedream-5.0-flash），支持团队共享额度。
+                <a className="underline" href={OPENDESIGN_GO_REGISTER} target="_blank" rel="noopener noreferrer">获取 API Key</a>
+                。
+              </>
             ) : settings.provider === "seedream"
               ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。"
               : settings.provider === "gemini"
@@ -109,9 +118,9 @@ export function SettingsDialog({
           <div className="grid gap-1.5 text-sm">
             <div className="flex items-center gap-1">
               <label htmlFor={apiKeyId}>API Key</label>
-              {settings.provider === "infistar" || settings.provider === "seedream" ? (
+              {settings.provider === "infistar" || settings.provider === "opendesign-go" || settings.provider === "seedream" ? (
                 <a
-                  href={settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"}
+                  href={settings.provider === "infistar" ? INFISTAR_REGISTER : settings.provider === "opendesign-go" ? OPENDESIGN_GO_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915"}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="去申请 API Key"
@@ -131,7 +140,7 @@ export function SettingsDialog({
               placeholder={(server?.provider === settings.provider && server.baseURL) || defaultBaseURL(settings.provider)}
             />
           </Field>
-          {open && <CloudModelSettings key={settings.provider} settings={settings} patch={patch} autoList={settings.provider === "infistar" && (Boolean(settings.apiKey.trim()) || serverReady)} />}
+          {open && <CloudModelSettings key={settings.provider} settings={settings} patch={patch} autoList={(settings.provider === "infistar" || settings.provider === "opendesign-go") && (Boolean(settings.apiKey.trim()) || serverReady)} />}
             </>
           )}
           <div className="grid gap-2">

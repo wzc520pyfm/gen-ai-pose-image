@@ -752,7 +752,7 @@ function StudioFrame({ embedded }: { embedded: boolean }) {
       extraPrompt={extraPrompt}
       onExtraPrompt={setExtraPrompt}
       localMode={settings.engine === "comfyui"}
-      providerLabel={settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini"}
+      providerLabel={settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "opendesign-go" ? "OpenDesign Go" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini"}
       aspectRatio={settings.aspectRatio}
       mode={settings.mode}
       keepOutfit={settings.keepOutfit}

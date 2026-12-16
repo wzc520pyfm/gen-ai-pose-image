@@ -463,3 +463,10 @@ test("a fresh browser starts on Infistar", async t => {
   assert.equal(settings.model, defaultModel("infistar"))
   assert.equal(settings.apiKey, "")
 })
+
+test("OpenDesign Go preset resolves default base URL, image model, and text model", async () => {
+  assert.equal(defaultBaseURL("opendesign-go"), "https://amr-link.open-design.ai/v1")
+  assert.equal(defaultModel("opendesign-go"), "seedream-5.0-flash")
+  const { textModelFor } = await import("./beautify.mjs")
+  assert.equal(textModelFor("opendesign-go"), "deepseek-v4.1-flash")
+})

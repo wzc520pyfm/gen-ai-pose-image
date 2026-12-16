@@ -1567,12 +1567,14 @@ var BLOCKED_HOSTS = /* @__PURE__ */ new Set(["169.254.169.254", "metadata.google
 var INFISTAR_HOSTS = /* @__PURE__ */ new Set(["infistar.cc", "www.infistar.cc", "infistar.ai", "www.infistar.ai"]);
 function defaultModel(provider) {
   if (provider === "infistar") return "gpt-image-2";
+  if (provider === "opendesign-go") return "seedream-5.0-flash";
   if (provider === "gemini") return "gemini-2.5-flash-image";
   if (provider === "seedream") return "doubao-seedream-5-0-flash-260915";
   return "gpt-image-1";
 }
 function defaultBaseURL(provider) {
   if (provider === "infistar") return "https://infistar.cc/v1";
+  if (provider === "opendesign-go") return "https://amr-link.open-design.ai/v1";
   if (provider === "gemini") return "https://generativelanguage.googleapis.com/v1beta";
   if (provider === "seedream") return "https://ark.cn-beijing.volces.com/api/v3";
   return "https://api.openai.com/v1";
@@ -12918,6 +12920,7 @@ function textModelFor(provider, textModel) {
   const name2 = String(textModel ?? "").trim();
   if (name2) return name2;
   if (provider === "gemini") return "gemini-2.5-flash";
+  if (provider === "opendesign-go") return "deepseek-v4.1-flash";
   if (provider === "openai" || provider === "infistar") return "gpt-4o-mini";
   return "doubao-seed-2-1-pro-260628";
 }
@@ -13116,6 +13119,7 @@ function sameProviderRoot(provider, first, second) {
 // components/settings-dialog.tsx
 var import_jsx_runtime31 = require("react/jsx-runtime");
 var INFISTAR_REGISTER = "https://www.infistar.cc/register?aff=4KBEZWQT&ref_source=link";
+var OPENDESIGN_GO_REGISTER = "https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_039&ref=58592bed615944d081f9f37904829ae7";
 function SettingsDialog({
   open: open3,
   onOpenChange,
@@ -13161,6 +13165,7 @@ function SettingsDialog({
     /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-3", children: [
       /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "flex flex-wrap gap-2", children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "infistar" ? "default" : "outline", onClick: () => chooseProvider("infistar"), children: "Infistar" }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "opendesign-go" ? "default" : "outline", onClick: () => chooseProvider("opendesign-go"), children: "OpenDesign Go" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "seedream" ? "default" : "outline", onClick: () => chooseProvider("seedream"), children: "Seedream" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "gemini" ? "default" : "outline", onClick: () => chooseProvider("gemini"), children: "Gemini" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Button3, { variant: !local && settings.provider === "openai" ? "default" : "outline", onClick: () => chooseProvider("openai"), children: "OpenAI" }),
@@ -13184,14 +13189,19 @@ function SettingsDialog({
           "，一个 API Key 使用 200+ 模型，100% 官方纯血模型，价格低至官方 0.1 折，延迟更低更稳定。注册直接送 ¥5 额度。",
           /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: INFISTAR_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "立即获取" }),
           "。"
+        ] }) : settings.provider === "opendesign-go" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: OPENDESIGN_GO_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "OpenDesign Go" }),
+          "：一个 OpenAI 兼容 API Key 聚合 100+ 文本与多模态生图模型（默认 seedream-5.0-flash），支持团队共享额度。",
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "underline", href: OPENDESIGN_GO_REGISTER, target: "_blank", rel: "noopener noreferrer", children: "获取 API Key" }),
+          "。"
         ] }) : settings.provider === "seedream" ? "火山方舟 Seedream。会把模特图和姿势线稿一起提交，默认生图模型 doubao-seedream-5-0-flash-260915。" : settings.provider === "gemini" ? "默认生图模型 gemini-2.5-flash-image。官方地址留空即可；中转站把根地址填进下面。" : "会先把模特图和姿势线稿交给 images/edits。接口不支持编辑时，自动改走文生图，并在结果上标明。" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-1.5 text-sm", children: [
           /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "flex items-center gap-1", children: [
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("label", { htmlFor: apiKeyId, children: "API Key" }),
-            settings.provider === "infistar" || settings.provider === "seedream" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
+            settings.provider === "infistar" || settings.provider === "opendesign-go" || settings.provider === "seedream" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(
               "a",
               {
-                href: settings.provider === "infistar" ? INFISTAR_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
+                href: settings.provider === "infistar" ? INFISTAR_REGISTER : settings.provider === "opendesign-go" ? OPENDESIGN_GO_REGISTER : "https://exp.volcengine.com/ark/gen_image?model=doubao-seedream-5-0-flash-260915",
                 target: "_blank",
                 rel: "noopener noreferrer",
                 "aria-label": "去申请 API Key",
@@ -13211,7 +13221,7 @@ function SettingsDialog({
             placeholder: server?.provider === settings.provider && server.baseURL || defaultBaseURL(settings.provider)
           }
         ) }),
-        open3 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(CloudModelSettings, { settings, patch, autoList: settings.provider === "infistar" && (Boolean(settings.apiKey.trim()) || serverReady) }, settings.provider)
+        open3 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(CloudModelSettings, { settings, patch, autoList: (settings.provider === "infistar" || settings.provider === "opendesign-go") && (Boolean(settings.apiKey.trim()) || serverReady) }, settings.provider)
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "grid gap-2", children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Label, { children: "比例" }),
@@ -13511,7 +13521,7 @@ function cloudKey(provider) {
   return `lanpose-cloud-${provider}-v1`;
 }
 function isProvider(value) {
-  return value === "infistar" || value === "openai" || value === "gemini" || value === "seedream";
+  return value === "infistar" || value === "opendesign-go" || value === "openai" || value === "gemini" || value === "seedream";
 }
 function readValue(key) {
   if (typeof window === "undefined") return;
@@ -13540,7 +13550,7 @@ function legacyOwner(stored) {
   if (selected === "openai") return selected;
   const root = typeof stored.baseURL === "string" ? stored.baseURL.trim().replace(/\/+$/, "") : "";
   if (!root) return selected;
-  for (const provider of ["infistar", "gemini", "seedream", "openai"]) {
+  for (const provider of ["infistar", "opendesign-go", "gemini", "seedream", "openai"]) {
     const infistarHost = provider === "infistar" && (root === "https://infistar.cc" || root === "https://infistar.ai" || root === defaultBaseURL("infistar"));
     if (root !== defaultBaseURL(provider) && !infistarHost) continue;
     if (infistarHost && isProvider(stored.provider) && stored.provider !== "infistar") continue;
@@ -14274,7 +14284,7 @@ function StudioFrame({ embedded }) {
       extraPrompt,
       onExtraPrompt: setExtraPrompt,
       localMode: settings.engine === "comfyui",
-      providerLabel: settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini",
+      providerLabel: settings.engine === "comfyui" ? "ComfyUI" : settings.provider === "infistar" ? "Infistar" : settings.provider === "opendesign-go" ? "OpenDesign Go" : settings.provider === "seedream" ? "Seedream" : settings.provider === "openai" ? "OpenAI" : "Gemini",
       aspectRatio: settings.aspectRatio,
       mode: settings.mode,
       keepOutfit: settings.keepOutfit,

@@ -90,7 +90,7 @@ Docker 和 Node.js 任选一种即可启动同一个网页版工作室。图片�
    ```
 
 2. 在这台电脑的浏览器里打开 [http://127.0.0.1:43123](http://127.0.0.1:43123)。默认只有本机能访问这个网页。
-3. 想出图时，点右上角「生图设置」。用 Gemini、OpenAI 或 Seedream 时，选对应服务商并填入密钥。已有 ComfyUI 的话，选「ComfyUI」，填它的地址，点「测试连接」。浏览器会直接连接 ComfyUI。[ComfyUI 连接说明](docs/comfyui-local.md)
+3. 想出图时，点右上角「生图设置」。用 [OpenDesign Go](https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_039&ref=58592bed615944d081f9f37904829ae7)、Gemini、OpenAI 或 Seedream 时，选对应服务商并填入密钥。已有 ComfyUI 的话，选「ComfyUI」，填它的地址，点「测试连接」。浏览器会直接连接 ComfyUI。[ComfyUI 连接说明](docs/comfyui-local.md)
 
 查看日志用 `docker compose logs -f web`。要停止工作室并释放端口，运行 `docker compose down`。
 
