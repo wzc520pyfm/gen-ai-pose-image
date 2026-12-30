@@ -4,6 +4,12 @@
 
 [![npm version](https://img.shields.io/npm/v/gen-ai-pose-image.svg)](https://www.npmjs.com/package/gen-ai-pose-image)
 ![star](https://atomgit.com/wzc520pyfm/gen-ai-pose-image/star/badge.svg)
+<a href="https://trendshift.io/repositories/327879?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-327879" target="_blank" rel="noopener noreferrer">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/327879/daily?language=JavaScript&amp;theme=dark"/>
+    <img src="https://trendshift.io/api/badge/trendshift/repositories/327879/daily?language=JavaScript" alt="wzc520pyfm/gen-ai-pose-image | Trendshift" width="250" height="55"/>
+  </picture>
+</a>
 
 Optional **direct browser-to-ComfyUI generation** preserves the studio and cloud providers. Enter a loopback or remote HTTPS endpoint in the deployed website; no studio server is needed on the GPU computer. The unified workflow supports outfit edits, poses, combined edits, and sequential contact sheets. See the [connection and workflow guide (Chinese)](docs/comfyui-local.md).
 
